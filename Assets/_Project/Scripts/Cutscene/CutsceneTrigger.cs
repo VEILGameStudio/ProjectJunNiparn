@@ -46,6 +46,10 @@ public class CutsceneTrigger : InteractableBase
     [Tooltip("The VideoPlayer to play (for Cutscene Type = Video).")]
     [SerializeField] private VideoPlayer video;
 
+    [Header("Identity")]
+    [Tooltip("Optional short name sent with the OnCutsceneEnded event, for example \"Intro\". Screens such as How To Play listen for one name. Leave empty if nothing listens.")]
+    [SerializeField] private string cutsceneId;
+
     [Header("Events")]
     [Tooltip("Runs after the cutscene ends (or is skipped). For the gem, give the gem here.")]
     [SerializeField] private UnityEvent onCutsceneEnd;
@@ -79,11 +83,11 @@ public class CutsceneTrigger : InteractableBase
         CutsceneManager cutscenes = UIManager.Instance.Cutscene;
         if (cutsceneType == CutsceneType.Video)
         {
-            cutscenes.PlayVideo(video, RaiseEnd);
+            cutscenes.PlayVideo(video, RaiseEnd, cutsceneId);
         }
         else
         {
-            cutscenes.PlayTimeline(timeline, RaiseEnd);
+            cutscenes.PlayTimeline(timeline, RaiseEnd, cutsceneId);
         }
     }
 

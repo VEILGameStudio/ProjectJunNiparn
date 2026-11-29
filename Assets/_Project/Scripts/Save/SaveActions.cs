@@ -50,6 +50,12 @@ public class SaveActions : MonoBehaviour
             return;
         }
 
+        // A new game shows the How To Play screen again.
+        if (SaveManager.Instance != null)
+        {
+            SaveManager.Instance.ResetHowToPlaySeen();
+        }
+
         GameManager.Instance.SceneLoader.LoadScene(newGameSceneName, null);
     }
 }

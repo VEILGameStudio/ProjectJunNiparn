@@ -36,6 +36,7 @@ public class CutsceneManager : MonoBehaviour
     private PlayableDirector activeDirector;
     private VideoPlayer activeVideo;
     private Action onFinished;
+    private string activeCutsceneId = "";
 
     // True while this script has paused the video because the game is paused.
     private bool videoPausedByGame;
@@ -106,8 +107,8 @@ public class CutsceneManager : MonoBehaviour
         StopListening();
     }
 
-    // Plays a Timeline cutscene. onFinished runs when it ends or is skipped.
-    public void PlayTimeline(PlayableDirector director, Action finishedCallback = null)
+    // Plays a Timeline cutscene. onFinished runs when it ends or is skipped, then OnCutsceneEnded is raised with cutsceneId.
+    public void PlayTimeline(PlayableDirector director, Action finishedCallback = null, string cutsceneId = "")
     {
         if (IsPlaying)
         {
@@ -121,6 +122,7 @@ public class CutsceneManager : MonoBehaviour
         }
 
         onFinished = finishedCallback;
+        activeCutsceneId = cutsceneId;
         activeDirector = director;
         Begin(false);
 
@@ -129,7 +131,7 @@ public class CutsceneManager : MonoBehaviour
     }
 
     // Plays a video cutscene. onFinished runs when it ends or is skipped.
-    public void PlayVideo(VideoPlayer video, Action finishedCallback = null)
+    public void PlayVideo(VideoPlayer video, Action finishedCallback = null, string cutsceneId = "")
     {
         if (IsPlaying)
         {
@@ -143,6 +145,7 @@ public class CutsceneManager : MonoBehaviour
         }
 
         onFinished = finishedCallback;
+        activeCutsceneId = cutsceneId;
         activeVideo = video;
         activeVideo.isLooping = false;
         Begin(true);
@@ -227,7 +230,10 @@ public class CutsceneManager : MonoBehaviour
 
         Action callback = onFinished;
         onFinished = null;
+        string endedId = activeCutsceneId;
+        activeCutsceneId = "";
         callback?.Invoke();
+        GameEvents.RaiseCutsceneEnded(endedId);
     }
 
     // Unsubscribes from the director and video events.

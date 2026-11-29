@@ -52,6 +52,9 @@ public static class GameEvents
     // The player walked into another camera zone of the same scene. Sends that zone's camera preset.
     public static event Action<CameraPreset> OnCameraZoneChanged;
 
+    // A cutscene ended or was skipped. Sends the cutscene id set on its CutsceneTrigger (may be empty).
+    public static event Action<string> OnCutsceneEnded;
+
     // The player switched language in Settings. Text on screen should refresh.
     public static event Action OnLanguageChanged;
 
@@ -68,5 +71,6 @@ public static class GameEvents
     public static void RaiseGameOver() => OnGameOver?.Invoke();
     public static void RaiseSceneReady() => OnSceneReady?.Invoke();
     public static void RaiseCameraZoneChanged(CameraPreset preset) => OnCameraZoneChanged?.Invoke(preset);
+    public static void RaiseCutsceneEnded(string cutsceneId) => OnCutsceneEnded?.Invoke(cutsceneId);
     public static void RaiseLanguageChanged() => OnLanguageChanged?.Invoke();
 }

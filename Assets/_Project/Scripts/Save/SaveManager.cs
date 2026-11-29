@@ -173,6 +173,33 @@ public class SaveManager : Singleton<SaveManager>
         SaveSettings();
     }
 
+    // True if the player has already closed the How To Play screen.
+    public bool HasSeenHowToPlay => Settings.hasSeenHowToPlay;
+
+    // Remembers that the player closed the How To Play screen. It goes into the settings file.
+    public void MarkHowToPlaySeen()
+    {
+        if (Settings.hasSeenHowToPlay)
+        {
+            return;
+        }
+
+        Settings.hasSeenHowToPlay = true;
+        SaveSettings();
+    }
+
+    // Forgets it, so the How To Play screen shows again. Called when a New Game starts.
+    public void ResetHowToPlaySeen()
+    {
+        if (!Settings.hasSeenHowToPlay)
+        {
+            return;
+        }
+
+        Settings.hasSeenHowToPlay = false;
+        SaveSettings();
+    }
+
     // Loads the saved game: reads the file, loads the saved scene, and restores all
     // systems (inventory, player position, timer). Use this for a "Continue" button
     // or to reload after game over. Returns false if there is no save.
