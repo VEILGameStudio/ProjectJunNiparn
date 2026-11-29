@@ -46,6 +46,10 @@ public class SettingsSaveData
     public float brightness = 10f;      // Slider value; 10 = normal (default).
     public Language language = Language.English;
 
+    // True once the player has closed the How To Play screen. Old settings files do not have
+    // this field, so they load it as false and the player sees the screen once.
+    public bool hasSeenHowToPlay;
+
     // The ids of the secret items the player has found. They are kept here, not in the
     // autosave, so starting a new game does not wipe the player's collection.
     public List<string> foundSecretIds = new List<string>();
