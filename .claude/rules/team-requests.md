@@ -30,6 +30,8 @@ version" of it. Use the `design-change-proposal` skill and hand it to Oak.
 3. Exactly two camera presets, `ThreeQuarter` and `SideView`, with the numbers in the §7 table. No third
    preset, no per-level pitch or yaw, no hand-tuned camera in a scene. (§0.5, §7, §11)
 4. Camera never rotates during play; zone changes cut behind a fade, never blend. (§7)
+   Approved exception (Oak, 2026-11-17): the `SideView` camera flip of CLAUDE.md §7 "Camera flip".
+   It is a cut behind a fade, the angle comes from `LevelSettings`, and it is not a third preset.
 5. No code that sorts sprites by position or scales them by distance. No parallax script. (§0.7, §1)
 6. Sprites: alpha clipping, no shadows, stretched in the art not tilted in the scene, PPU from the
    stretched height, art lives in its preset's folder. (§0.3, §0.4, §0.6, §5, §7)
@@ -60,7 +62,7 @@ game* (not what code they asked for). If it can be read two ways, ask which one 
 | A. Content | new item, new line of dialogue, new chest contents, a cutscene, a sound | `add-item`, `add-dialogue`, `add-cutscene`, `add-audio` |
 | B. Configuration | wire a door to a puzzle, change a sound, tune a duration | Inspector steps, no code |
 | C. New gameplay logic | a new puzzle mechanic, a new mini game | `add-puzzle`, `add-interactable` |
-| D. New area / art | a new room, corridor, sprite, prop, menu or UI screen | `setup-area`, `import-sprite-art`, `add-ui-screen` |
+| D. New area / art | a new room, corridor, sprite, prop, menu or UI screen | `setup-area`, `import-sprite-art`, `add-prop-threequarter`, `add-ui-screen` |
 | E. Bug | "it doesn't work", "it worked yesterday" | `fix-bug` |
 | F. Core change | needs a field, event or signature in an `[Oak]` file | **stop → Oak** |
 | G. Design change | touches anything in §2 above | **stop → `design-change-proposal`** |
