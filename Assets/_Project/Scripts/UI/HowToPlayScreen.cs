@@ -61,6 +61,20 @@ public class HowToPlayScreen : MonoBehaviour
 
     private Tween loadingTween;
 
+    private void Awake()
+    {
+        FindPanelIfMissing();
+    }
+
+    // If Panel was left empty, use the UIPanel on a child so a missed drag does not break the screen.
+    private void FindPanelIfMissing()
+    {
+        if (panel == null)
+        {
+            panel = GetComponentInChildren<UIPanel>(true);
+        }
+    }
+
     private void OnEnable()
     {
         GameEvents.OnCutsceneEnded += HandleCutsceneEnded;
@@ -89,15 +103,21 @@ public class HowToPlayScreen : MonoBehaviour
     private void HandleCutsceneEnded(string cutsceneId)
     {
         bool hasSeen = SaveManager.Instance != null && SaveManager.Instance.HasSeenHowToPlay;
+        Debug.Log($"HowToPlayScreen on '{name}': cutscene ended with id '{cutsceneId}'. Waiting for id '{showAfterCutsceneId}'. Already seen: {hasSeen}.", this);
         if (ShouldShow(hasSeen, cutsceneId, showAfterCutsceneId))
         {
             Show();
+        }
+        else if (hasSeen && cutsceneId == showAfterCutsceneId)
+        {
+            Debug.Log($"HowToPlayScreen on '{name}': not shown because it was already seen. Press New Game to see it again.", this);
         }
     }
 
     // Opens the panel. Can also be called from a UnityEvent for another moment.
     public void Show()
     {
+        FindPanelIfMissing();
         if (panel == null)
         {
             Debug.LogError($"HowToPlayScreen on '{name}': Panel is not assigned. Drag the UIPanel child here.", this);
@@ -109,13 +129,13 @@ public class HowToPlayScreen : MonoBehaviour
     // Fills the loading bar, then turns the Close button on. Wired to the panel's On Opened event.
     public void BeginLoading()
     {
+        RefreshLabels();
         if (loadingFill == null || closeButton == null)
         {
             Debug.LogError($"HowToPlayScreen on '{name}': Loading Fill or Close Button is not assigned. Drag them in the Inspector.", this);
             return;
         }
 
-        RefreshLabels();
         KillTween();
         loadingFill.fillAmount = 0f;
         closeButton.interactable = false;
@@ -137,6 +157,7 @@ public class HowToPlayScreen : MonoBehaviour
         }
 
         KillTween();
+        FindPanelIfMissing();
         if (SaveManager.Instance != null)
         {
             SaveManager.Instance.MarkHowToPlaySeen();

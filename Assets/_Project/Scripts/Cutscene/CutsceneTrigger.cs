@@ -79,6 +79,10 @@ public class CutsceneTrigger : InteractableBase
         }
 
         hasPlayed = true;
+        if (string.IsNullOrEmpty(cutsceneId))
+        {
+            Debug.LogWarning($"CutsceneTrigger on '{name}': Cutscene Id is empty, so no screen (such as How To Play) can wait for this cutscene. Type an id like 'Intro'.", this);
+        }
 
         CutsceneManager cutscenes = UIManager.Instance.Cutscene;
         if (cutsceneType == CutsceneType.Video)
