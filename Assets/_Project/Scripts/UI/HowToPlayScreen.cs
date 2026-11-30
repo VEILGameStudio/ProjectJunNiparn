@@ -103,6 +103,7 @@ public class HowToPlayScreen : MonoBehaviour
     private void HandleCutsceneEnded(string cutsceneId)
     {
         bool hasSeen = SaveManager.Instance != null && SaveManager.Instance.HasSeenHowToPlay;
+        Debug.Log($"HowToPlayScreen on '{name}': cutscene ended with id '{cutsceneId}'. Waiting for id '{showAfterCutsceneId}'. Already seen: {hasSeen}.", this);
         if (ShouldShow(hasSeen, cutsceneId, showAfterCutsceneId))
         {
             Show();
