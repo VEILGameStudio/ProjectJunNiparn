@@ -107,6 +107,10 @@ public class HowToPlayScreen : MonoBehaviour
         {
             Show();
         }
+        else if (hasSeen && cutsceneId == showAfterCutsceneId)
+        {
+            Debug.Log($"HowToPlayScreen on '{name}': not shown because it was already seen. Press New Game to see it again.", this);
+        }
     }
 
     // Opens the panel. Can also be called from a UnityEvent for another moment.
