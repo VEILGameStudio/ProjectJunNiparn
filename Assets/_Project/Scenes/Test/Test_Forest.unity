@@ -32392,11 +32392,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 8b1b0053283964446861c666e58d62db, type: 3}
---- !u!224 &815517641 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 7824527378707511398, guid: 8b1b0053283964446861c666e58d62db, type: 3}
-  m_PrefabInstance: {fileID: 815517640}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &818693808
 GameObject:
   m_ObjectHideFlags: 0
@@ -34537,6 +34532,11 @@ MeshFilter:
 Transform:
   m_CorrespondingSourceObject: {fileID: 1202, guid: 9284cd52b50a4cfdf75b24caeff3d7f0, type: 3}
   m_PrefabInstance: {fileID: 908680026}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &913135045 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 2914127782745933954, guid: 8b1b0053283964446861c666e58d62db, type: 3}
+  m_PrefabInstance: {fileID: 815517640}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &928134540
 GameObject:
@@ -47163,7 +47163,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 815517641}
+  - {fileID: 913135045}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1500985716
