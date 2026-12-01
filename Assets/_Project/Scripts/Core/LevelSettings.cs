@@ -44,6 +44,10 @@ public class LevelSettings : MonoBehaviour
     [Tooltip("Side View areas only. Tick to let the player flip the camera 180 degrees with Q to see the other side of the corridor. Three Quarter areas never flip. Ticking it on a Three Quarter area does nothing.")]
     [SerializeField] private bool allowCameraFlip;
 
+    [Header("HUD")]
+    [Tooltip("Tick to show the bag button and the held-item slot in this area. Untick it in a menu-like area. A scene with no LevelSettings (such as the main menu) never shows them.")]
+    [SerializeField] private bool showInventoryHud = true;
+
     [Header("Camera")]
     [Tooltip("This area's CinemachineCamera (the one that follows the player). It needs a CinemachinePositionComposer and a CinemachineConfiner3D.")]
     [SerializeField] private CinemachineCamera levelCamera;
@@ -86,6 +90,9 @@ public class LevelSettings : MonoBehaviour
 
     // True when the player may flip this area's camera: Side View and Allow Camera Flip ticked.
     public bool CanFlip => allowCameraFlip && cameraPreset == CameraPreset.SideView;
+
+    // True when the bag button and held-item slot should show in this area. InventoryUI reads this.
+    public bool ShowInventoryHud => showInventoryHud;
 
     // True while the camera is turned to the other side of the corridor.
     public bool IsFlipped => isFlipped;
