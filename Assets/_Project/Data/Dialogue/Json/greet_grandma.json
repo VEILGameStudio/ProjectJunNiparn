@@ -1,0 +1,14 @@
+{
+  "id": "greet_grandma",
+  "type": "full",
+  "lines": [
+    {
+      "speaker": { "en": "Phawin", "th": "ภวิน" },
+      "text": { "en": "Hello, Grandma. I'll go put my things away for a moment.", "th": "สวัสดีครับยาย ผมเอาของไปเก็บแปปนะครับ" }
+    },
+    {
+      "speaker": { "en": "Grandma", "th": "คุณยาย" },
+      "text": { "en": "Sure, dear.", "th": "ได้เลยลูก" }
+    }
+  ]
+}

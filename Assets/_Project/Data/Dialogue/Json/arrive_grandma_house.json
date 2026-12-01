@@ -1,0 +1,7 @@
+{
+  "id": "arrive_grandma_house",
+  "type": "choice",
+  "question": { "en": "We're at Grandma's house. It looks so lovely, but I haven't put my things away yet.", "th": "ถึงบ้านคุณยายแล้ว หน้าบ้านคุณยายสวยจังแต่ยังไม่ได้เก็บของเลย" },
+  "yesLabel": { "en": "Go inside now", "th": "เข้าบ้านเลย" },
+  "noLabel": { "en": "Look at the front yard a little longer", "th": "ขอดูหน้าบ้านคุณยายต่อแปปนึง" }
+}
