@@ -47,6 +47,10 @@ public class LevelSettings : MonoBehaviour
     [Tooltip("Side View areas only, and only with Allow Camera Flip ticked. Tick to make the area open on the flipped side (looking from the other side of the corridor) when the player walks into it from another zone (not when the scene starts there). The player can still press Q to go back. Leave it unticked for the normal side.")]
     [SerializeField] private bool startFlipped;
 
+    [Header("HUD")]
+    [Tooltip("Tick to show the bag button and the held-item slot in this area. Untick it in a menu-like area. A scene with no LevelSettings (such as the main menu) never shows them.")]
+    [SerializeField] private bool showInventoryHud = true;
+
     [Header("Camera")]
     [Tooltip("This area's CinemachineCamera (the one that follows the player). It needs a CinemachinePositionComposer and a CinemachineConfiner3D.")]
     [SerializeField] private CinemachineCamera levelCamera;
@@ -92,6 +96,9 @@ public class LevelSettings : MonoBehaviour
 
     // True when the player should see the flipped side first on entering: Allow Camera Flip and Start Flipped both ticked on a Side View area.
     public bool StartsFlipped => CanFlip && startFlipped;
+
+    // True when the bag button and held-item slot should show in this area. InventoryUI reads this.
+    public bool ShowInventoryHud => showInventoryHud;
 
     // True while the camera is turned to the other side of the corridor.
     public bool IsFlipped => isFlipped;
