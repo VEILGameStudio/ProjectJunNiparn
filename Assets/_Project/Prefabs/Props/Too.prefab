@@ -26,8 +26,8 @@ Transform:
   m_GameObject: {fileID: 721380979402176509}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
-  m_LocalPosition: {x: -0.06846237, y: 2.1294463, z: -0.09470129}
-  m_LocalScale: {x: 0.056920663, y: 0.28868443, z: 1.2521863}
+  m_LocalPosition: {x: -0.06846237, y: 2.1294463, z: -0.1269}
+  m_LocalScale: {x: 0.056920663, y: 0.29287037, z: 1.2521863}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 6015237930510818303}
@@ -529,7 +529,3 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MeshHighlightEffect
   outlineRenderer: {fileID: 0}
   outlineColor: {r: 1, g: 1, b: 1, a: 0.6}
-  showDistance: 3
-  playerTag: Player
-  useProximity: 1
-  useIdleHint: 1
