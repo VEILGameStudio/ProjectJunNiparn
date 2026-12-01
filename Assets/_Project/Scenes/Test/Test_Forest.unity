@@ -14889,6 +14889,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LevelSettings
   cameraPreset: 0
   allowCameraFlip: 0
+  startFlipped: 0
+  showInventoryHud: 1
   levelCamera: {fileID: 74285696}
   playArea: {fileID: 1544103912}
   cameraBounds: {fileID: 0}
@@ -17907,7 +17909,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CutsceneTrigger
   activation: 0
   maxInteractDistance: 2
-  oneShot: 0
+  oneShot: 1
   uniqueId: intro_car_arrives
   clickArea: {fileID: 0}
   requiredItem: {fileID: 0}
@@ -21970,7 +21972,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 56fb1d60f2258874a998861804cee443, type: 2}
+  - {fileID: 2100000, guid: b15a05f0187e3614c92925c12791e325, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -27049,9 +27051,9 @@ Camera:
     height: 1
   near clip plane: 0.1
   far clip plane: 5000
-  field of view: 25
+  field of view: 19
   orthographic: 1
-  orthographic size: 6
+  orthographic size: 5
   m_Depth: 0
   m_CullingMask:
     serializedVersion: 2
@@ -27075,8 +27077,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 614348457}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.23911761, y: 0.36964384, z: -0.09904577, w: 0.8923991}
-  m_LocalPosition: {x: -20.38545, y: 11.25, z: -12.247449}
+  m_LocalRotation: {x: 0.08715574, y: 0, z: 0, w: 0.9961947}
+  m_LocalPosition: {x: -8.138, y: 5.4729633, z: -19.696156}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -31000,8 +31002,8 @@ Transform:
   m_GameObject: {fileID: 750385163}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 194.85414, y: 1.41, z: 14.902924}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 195.0779, y: 0.8966, z: 14.902924}
+  m_LocalScale: {x: 0.6005, y: 0.6005, z: 0.6005}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -31204,6 +31206,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LevelSettings
   cameraPreset: 0
   allowCameraFlip: 0
+  startFlipped: 0
+  showInventoryHud: 1
   levelCamera: {fileID: 63927723}
   playArea: {fileID: 818693810}
   cameraBounds: {fileID: 0}
@@ -34867,6 +34871,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LevelSettings
   cameraPreset: 1
   allowCameraFlip: 1
+  startFlipped: 1
+  showInventoryHud: 1
   levelCamera: {fileID: 1887582619}
   playArea: {fileID: 125854400}
   cameraBounds: {fileID: 0}
@@ -39270,7 +39276,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 56fb1d60f2258874a998861804cee443, type: 2}
+  - {fileID: 2100000, guid: b15a05f0187e3614c92925c12791e325, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -45832,7 +45838,7 @@ MonoBehaviour:
   clickArea: {fileID: 0}
   requiredItem: {fileID: 11400000, guid: 4c972315430309743ab776e1b482f8bc, type: 2}
   blockedMessage:
-    english: A key is required.
+    english: "\u0E2B\u0E49\u0E2D\u0E07\u0E25\u0E47\u0E2D\u0E04 \u0E15\u0E49\u0E2D\u0E07\u0E21\u0E35\u0E01\u0E38\u0E0D\u0E41\u0E08"
     thai: "\u0E15\u0E49\u0E2D\u0E07\u0E21\u0E35\u0E01\u0E38\u0E0D\u0E41\u0E08"
   mustBeHeld: 1
   notHeldMessage: {fileID: 0}
@@ -46316,7 +46322,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 56fb1d60f2258874a998861804cee443, type: 2}
+  - {fileID: 2100000, guid: b15a05f0187e3614c92925c12791e325, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -47783,6 +47789,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LevelSettings
   cameraPreset: 1
   allowCameraFlip: 0
+  startFlipped: 0
+  showInventoryHud: 1
   levelCamera: {fileID: 266319271}
   playArea: {fileID: 1282276301}
   cameraBounds: {fileID: 0}
@@ -54285,6 +54293,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LevelSettings
   cameraPreset: 0
   allowCameraFlip: 0
+  startFlipped: 0
+  showInventoryHud: 1
   levelCamera: {fileID: 1727947442}
   playArea: {fileID: 1197827400}
   cameraBounds: {fileID: 0}
@@ -55310,6 +55320,10 @@ PrefabInstance:
     - target: {fileID: 4828879041594635969, guid: da9504154a362e045a6961e443dbe040, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: -90
+      objectReference: {fileID: 0}
+    - target: {fileID: 6806800491397188682, guid: da9504154a362e045a6961e443dbe040, type: 3}
+      propertyPath: pickupMessage.english
+      value: "\u0E44\u0E14\u0E49\u0E23\u0E31\u0E1A \u0E04\u0E31\u0E15\u0E40\u0E15\u0E2D\u0E23\u0E4C"
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -60209,6 +60223,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LevelSettings
   cameraPreset: 0
   allowCameraFlip: 0
+  startFlipped: 0
+  showInventoryHud: 1
   levelCamera: {fileID: 1618038635}
   playArea: {fileID: 277927258}
   cameraBounds: {fileID: 0}
@@ -62155,6 +62171,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LevelSettings
   cameraPreset: 0
   allowCameraFlip: 0
+  startFlipped: 0
+  showInventoryHud: 1
   levelCamera: {fileID: 295000778}
   playArea: {fileID: 1396726462}
   cameraBounds: {fileID: 0}
@@ -62319,7 +62337,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 56fb1d60f2258874a998861804cee443, type: 2}
+  - {fileID: 2100000, guid: b15a05f0187e3614c92925c12791e325, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

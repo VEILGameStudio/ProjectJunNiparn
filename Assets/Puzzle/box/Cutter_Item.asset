@@ -15,10 +15,10 @@ MonoBehaviour:
   id: cutter
   category: 0
   displayName:
-    english: Cutter
+    english: "\u0E04\u0E31\u0E15\u0E40\u0E15\u0E2D\u0E23\u0E4C"
     thai: "\u0E04\u0E31\u0E15\u0E40\u0E15\u0E2D\u0E23\u0E4C"
   description:
-    english: A sharp cutter. It can cut tape.
+    english: "\u0E04\u0E31\u0E15\u0E40\u0E15\u0E2D\u0E23\u0E4C \u0E43\u0E0A\u0E49\u0E15\u0E31\u0E14\u0E2A\u0E34\u0E48\u0E07\u0E02\u0E2D\u0E07"
     thai: "\u0E04\u0E31\u0E15\u0E40\u0E15\u0E2D\u0E23\u0E4C\u0E04\u0E21\u0E46 \u0E43\u0E0A\u0E49\u0E15\u0E31\u0E14\u0E40\u0E17\u0E1B\u0E44\u0E14\u0E49"
   icon: {fileID: 1323278541, guid: a9ef2fa171cc9b74bbaeb6668ccfb06c, type: 3}
   maxStack: 1

@@ -15,10 +15,10 @@ MonoBehaviour:
   id: 004
   category: 0
   displayName:
-    english: Cutter
+    english: "\u0E04\u0E31\u0E15\u0E40\u0E15\u0E2D\u0E23\u0E4C"
     thai: 
   description:
-    english: Use cutter saa
+    english: "\u0E43\u0E0A\u0E49\u0E01\u0E23\u0E35\u0E14 \u0E15\u0E31\u0E14 \u0E2A\u0E34\u0E48\u0E07\u0E02\u0E2D\u0E07"
     thai: 
   icon: {fileID: 456440527, guid: c92455b9bd7bc6d41817bde7786de6f5, type: 3}
   maxStack: 1
