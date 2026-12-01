@@ -44,6 +44,9 @@ public class LevelSettings : MonoBehaviour
     [Tooltip("Side View areas only. Tick to let the player flip the camera 180 degrees with Q to see the other side of the corridor. Three Quarter areas never flip. Ticking it on a Three Quarter area does nothing.")]
     [SerializeField] private bool allowCameraFlip;
 
+    [Tooltip("Side View areas only, and only with Allow Camera Flip ticked. Tick to make the area open on the flipped side (looking from the other side of the corridor) when the player walks into it from another zone (not when the scene starts there). The player can still press Q to go back. Leave it unticked for the normal side.")]
+    [SerializeField] private bool startFlipped;
+
     [Header("Camera")]
     [Tooltip("This area's CinemachineCamera (the one that follows the player). It needs a CinemachinePositionComposer and a CinemachineConfiner3D.")]
     [SerializeField] private CinemachineCamera levelCamera;
@@ -87,6 +90,9 @@ public class LevelSettings : MonoBehaviour
     // True when the player may flip this area's camera: Side View and Allow Camera Flip ticked.
     public bool CanFlip => allowCameraFlip && cameraPreset == CameraPreset.SideView;
 
+    // True when the player should see the flipped side first on entering: Allow Camera Flip and Start Flipped both ticked on a Side View area.
+    public bool StartsFlipped => CanFlip && startFlipped;
+
     // True while the camera is turned to the other side of the corridor.
     public bool IsFlipped => isFlipped;
 
@@ -113,7 +119,7 @@ public class LevelSettings : MonoBehaviour
 
     private void OnDisable()
     {
-        isFlipped = false; // A zone always opens on its normal side.
+        isFlipped = false; // A zone opens on its normal side, or on the flipped side when Start Flipped is ticked (CameraFlipController applies that).
         if (cameraBox != null)
         {
             cameraBox.gameObject.SetActive(false);
@@ -298,6 +304,11 @@ public class LevelSettings : MonoBehaviour
         if (allowCameraFlip && cameraPreset != CameraPreset.SideView)
         {
             Debug.LogWarning($"LevelSettings on '{name}': Allow Camera Flip is ticked, but only Side View areas can flip. It does nothing here. Untick it.", this);
+        }
+
+        if (startFlipped && !CanFlip)
+        {
+            Debug.LogWarning($"LevelSettings on '{name}': Start Flipped is ticked, but it only works on a Side View area with Allow Camera Flip ticked. It does nothing here. Untick it, or tick Allow Camera Flip.", this);
         }
 
         LevelSettings[] all = FindObjectsByType<LevelSettings>();

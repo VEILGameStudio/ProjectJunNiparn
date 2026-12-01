@@ -8,6 +8,8 @@
 // (SpriteBillboard.RefreshAll), then the rest of the game hears OnCameraZoneChanged.
 // The flipped state is saved in the gameplay save, so loading brings the player back to the same side.
 // Leaving a flippable corridor for any other area puts the flip back to normal.
+// A corridor with "Start Flipped" ticked opens on the flipped side each time the player walks into it
+// from another zone. A scene that starts with the player already standing in it opens on the normal side.
 //
 // Put this on: the "Managers" GameObject, or any always-on object of a scene that has a flippable corridor.
 //   One per scene. It is not a singleton.
@@ -24,6 +26,23 @@ public class CameraFlipController : MonoBehaviour, ISaveParticipant
 
     // What the player wants: true = looking from the other side of the corridor.
     private bool wantsFlipped;
+
+    // True after a save was loaded, until the next zone change. That zone change keeps the saved side.
+    private bool savedSideWaiting;
+
+    // The area handled last. A different one means the player just walked into a new area.
+    private LevelSettings lastHandledSettings;
+
+    // Picks the side to show after a zone change. Public and static so tests can check it without a scene.
+    // A loaded save wins once; after that a newly entered area uses its Start Flipped; otherwise the player's last wish stays.
+    public static bool ResolveWantedFlip(bool enteredNewArea, bool startsFlipped, bool savedSideWaiting, bool currentWish)
+    {
+        if (savedSideWaiting || !enteredNewArea)
+        {
+            return currentWish;
+        }
+        return startsFlipped;
+    }
 
     // True when the player may flip now. Public and static so tests can check it without a scene.
     public static bool CanFlipNow(bool areaCanFlip, bool gameIsPlaying, bool isFading)
@@ -119,11 +138,17 @@ public class CameraFlipController : MonoBehaviour, ISaveParticipant
             return;
         }
 
+        bool enteredNewArea = settings != lastHandledSettings;
+        lastHandledSettings = settings;
+
         if (!settings.CanFlip)
         {
             wantsFlipped = false;
             return;
         }
+
+        wantsFlipped = ResolveWantedFlip(enteredNewArea, settings.StartsFlipped, savedSideWaiting, wantsFlipped);
+        savedSideWaiting = false;
 
         if (settings.SetFlipped(wantsFlipped))
         {
@@ -144,6 +169,8 @@ public class CameraFlipController : MonoBehaviour, ISaveParticipant
         wantsFlipped = data.cameraFlipped;
 
         LevelSettings settings = FindAnyObjectByType<LevelSettings>();
+        lastHandledSettings = settings;
+        savedSideWaiting = true; // The saved side wins over Start Flipped at the next zone change.
         if (settings != null && settings.CanFlip && settings.SetFlipped(wantsFlipped))
         {
             SpriteBillboard.RefreshAll();
