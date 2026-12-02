@@ -108,6 +108,10 @@ PrefabInstance:
       propertyPath: pausesGame
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 7162103965365133279, guid: 8b1b0053283964446861c666e58d62db, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -40
+      objectReference: {fileID: 0}
     - target: {fileID: 7251142192677247085, guid: 8b1b0053283964446861c666e58d62db, type: 3}
       propertyPath: m_Name
       value: HowToPlayPanel
