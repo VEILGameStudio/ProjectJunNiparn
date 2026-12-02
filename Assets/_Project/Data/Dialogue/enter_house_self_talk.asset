@@ -15,8 +15,8 @@ MonoBehaviour:
   id: enter_house_self_talk
   lines:
   - speaker:
-      english: Phawin
+      english: "\u0E20\u0E27\u0E34\u0E19"
       thai: "\u0E20\u0E27\u0E34\u0E19"
     text:
-      english: Then I'll go inside first.
+      english: "\u0E07\u0E31\u0E49\u0E19\u0E40\u0E02\u0E49\u0E32\u0E1A\u0E49\u0E32\u0E19\u0E01\u0E48\u0E2D\u0E19\u0E25\u0E30\u0E01\u0E31\u0E19"
       thai: "\u0E07\u0E31\u0E49\u0E19\u0E40\u0E02\u0E49\u0E32\u0E1A\u0E49\u0E32\u0E19\u0E01\u0E48\u0E2D\u0E19\u0E25\u0E30\u0E01\u0E31\u0E19"
