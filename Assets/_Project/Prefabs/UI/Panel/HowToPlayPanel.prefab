@@ -89,6 +89,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5625907169490267513, guid: 8b1b0053283964446861c666e58d62db, type: 3}
+      propertyPath: m_text
+      value: "\u0E41\u0E19\u0E30\u0E19\u0E33\u0E01\u0E32\u0E23\u0E40\u0E25\u0E48\u0E19"
+      objectReference: {fileID: 0}
+    - target: {fileID: 5625907169490267513, guid: 8b1b0053283964446861c666e58d62db, type: 3}
       propertyPath: m_fontColor32.rgba
       value: 4279048742
       objectReference: {fileID: 0}
