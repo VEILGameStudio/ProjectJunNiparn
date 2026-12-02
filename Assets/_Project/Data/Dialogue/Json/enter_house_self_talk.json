@@ -1,0 +1,10 @@
+{
+  "id": "enter_house_self_talk",
+  "type": "full",
+  "lines": [
+    {
+      "speaker": { "en": "Phawin", "th": "ภวิน" },
+      "text": { "en": "Then I'll go inside first.", "th": "งั้นเข้าบ้านก่อนละกัน" }
+    }
+  ]
+}

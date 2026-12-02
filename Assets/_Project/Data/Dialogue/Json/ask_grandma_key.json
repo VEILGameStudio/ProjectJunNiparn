@@ -1,0 +1,14 @@
+{
+  "id": "ask_grandma_key",
+  "type": "full",
+  "lines": [
+    {
+      "speaker": { "en": "Phawin", "th": "ภวิน" },
+      "text": { "en": "My room is locked. Where did you keep the key, Grandma?", "th": "ห้องผมล็อค ยายเก็บกุญแจไว้ไหนหรอครับ" }
+    },
+    {
+      "speaker": { "en": "Grandma", "th": "คุณยาย" },
+      "text": { "en": "I can't remember. Maybe it's in the prayer room.", "th": "ยายก็จำไม่ได้ คงอยู่ในห้องพระแหละมั้ง" }
+    }
+  ]
+}
