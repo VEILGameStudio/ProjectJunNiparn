@@ -113,9 +113,9 @@ TextureImporter:
       name: "\u0E44\u0E21\u0E48\u0E21\u0E35\u0E0A\u0E37\u0E48\u0E2D 16_20261201002312_0"
       rect:
         serializedVersion: 2
-        x: 289
+        x: 576
         y: 143
-        width: 702
+        width: 415
         height: 1264
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
