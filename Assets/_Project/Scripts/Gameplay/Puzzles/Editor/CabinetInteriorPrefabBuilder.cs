@@ -6,7 +6,7 @@
 //
 //   CabinetInteriorPuzzle   layer Interactable, click box, CabinetInteriorView
 //     CookieBox             CookieBoxInteractable (+ its CloseUp canvas, built by CookieBoxPrefabBuilder)
-//     InteriorCanvas        Screen Space Overlay, 1920 x 1080, Match 0.5, sort order 40
+//     InteriorCanvas        Screen Space Overlay, 1920 x 1080, Match 0.5, sort order -20
 //       InteriorPanel       switched off; dark background + the cabinet inside picture
 //         CookieBoxButton   Button with a Highlighted colour
 //         CloseButton
@@ -84,7 +84,7 @@ public static class CabinetInteriorPrefabBuilder
         canvasObject.transform.SetParent(root.transform, false);
         Canvas canvas = canvasObject.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 40; // under the cookie box close-up (50)
+        canvas.sortingOrder = -20; // under the cookie box close-up (-10) and UIRoot (0), so the inventory button stays visible
         CanvasScaler scaler = canvasObject.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
