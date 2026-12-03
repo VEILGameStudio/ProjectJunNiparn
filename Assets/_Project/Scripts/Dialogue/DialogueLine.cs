@@ -12,4 +12,8 @@ public class DialogueLine
 
     // What they say.
     public LocalizedString text;
+
+    // Who speaks this line, for the portrait. Leave empty for a line with no portrait.
+    [UnityEngine.Tooltip("The character who speaks this line. Their portrait is shown. Leave empty for no portrait.")]
+    public CharacterData character;
 }
