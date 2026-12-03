@@ -9,6 +9,8 @@
 //   - Panel: the window GameObject to show/hide.
 //   - Speaker Text / Body Text: TextMeshPro texts for the name and the line.
 //   - Continue Button: the button that shows the next line.
+//   - Left Portrait / Right Portrait: Images for the player (left) and the other
+//     character (right). The one who is not speaking is dimmed.
 
 using System;
 using System.Collections.Generic;
@@ -33,6 +35,19 @@ public class FullDialogueUI : MonoBehaviour
     [Tooltip("The button that moves to the next line.")]
     [SerializeField] private Button continueButton;
 
+    [Header("Portraits")]
+    [Tooltip("Image for the player. The player is always on the left.")]
+    [SerializeField] private Image leftPortrait;
+
+    [Tooltip("Image for the other character. It changes to whoever is speaking.")]
+    [SerializeField] private Image rightPortrait;
+
+    [Tooltip("Colour of the character who is not speaking. Dark grey dims them.")]
+    [SerializeField] private Color dimmedColor = new Color(0.4f, 0.4f, 0.4f, 1f);
+
+    private CharacterData leftCharacter;
+    private CharacterData rightCharacter;
+    private CharacterData currentSpeaker;
     private IReadOnlyList<DialogueLine> lines;
     private int currentIndex;
     private Action onDone;
@@ -69,6 +84,9 @@ public class FullDialogueUI : MonoBehaviour
         lines = dialogueLines;
         onDone = doneCallback;
         currentIndex = 0;
+        leftCharacter = null;
+        rightCharacter = null;
+        currentSpeaker = null;
 
         if (panel != null)
         {
@@ -115,6 +133,54 @@ public class FullDialogueUI : MonoBehaviour
         {
             bodyText.text = Localize(line.text);
         }
+
+        UpdatePortraits(line.character);
+    }
+
+    // True when the character belongs on the left. The player is left, everyone else is right.
+    public static bool IsLeftSide(CharacterData character)
+    {
+        return character != null && character.IsPlayer;
+    }
+
+    // Puts the speaker on their side and dims the other side.
+    private void UpdatePortraits(CharacterData speaker)
+    {
+        // A line with no character dims both sides (narration).
+        currentSpeaker = speaker;
+        if (speaker != null)
+        {
+            if (IsLeftSide(speaker))
+            {
+                leftCharacter = speaker;
+            }
+            else
+            {
+                rightCharacter = speaker;
+            }
+        }
+
+        DrawPortrait(leftPortrait, leftCharacter);
+        DrawPortrait(rightPortrait, rightCharacter);
+    }
+
+    // Shows one portrait, bright if that character is speaking, dim otherwise.
+    private void DrawPortrait(Image image, CharacterData character)
+    {
+        if (image == null)
+        {
+            return;
+        }
+
+        bool visible = character != null && character.Portrait != null;
+        image.gameObject.SetActive(visible);
+        if (!visible)
+        {
+            return;
+        }
+
+        image.sprite = character.Portrait;
+        image.color = character == currentSpeaker ? Color.white : dimmedColor;
     }
 
     // Hides the window and tells the DialogueManager the conversation is over.
@@ -126,9 +192,23 @@ public class FullDialogueUI : MonoBehaviour
         }
 
         lines = null;
+        HidePortraits();
         Action callback = onDone;
         onDone = null;
         callback?.Invoke();
+    }
+
+    // Hides both portraits when the conversation ends.
+    private void HidePortraits()
+    {
+        if (leftPortrait != null)
+        {
+            leftPortrait.gameObject.SetActive(false);
+        }
+        if (rightPortrait != null)
+        {
+            rightPortrait.gameObject.SetActive(false);
+        }
     }
 
     // Turns a LocalizedString into text in the current language.
