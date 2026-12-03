@@ -3,12 +3,14 @@
   "type": "full",
   "lines": [
     {
-      "speaker": { "en": "Phawin", "th": "ภวิน" },
-      "text": { "en": "My room is locked. Where did you keep the key, Grandma?", "th": "ห้องผมล็อค ยายเก็บกุญแจไว้ไหนหรอครับ" }
+      "character": "Player",
+      "speaker": { "en": "ภวิน", "th": "ภวิน" },
+      "text": { "en": "ห้องผมล็อค ยายเก็บกุญแจไว้ไหนหรอครับ?", "th": "ห้องผมล็อค ยายเก็บกุญแจไว้ไหนหรอครับ" }
     },
     {
-      "speaker": { "en": "Grandma", "th": "คุณยาย" },
-      "text": { "en": "I can't remember. Maybe it's in the prayer room.", "th": "ยายก็จำไม่ได้ คงอยู่ในห้องพระแหละมั้ง" }
+      "character": "Grandma",
+      "speaker": { "en": "คุณยาย", "th": "คุณยาย" },
+      "text": { "en": "ยายก็จำไม่ได้ คงอยู่ในห้องพระแหละมั้ง", "th": "ยายก็จำไม่ได้ คงอยู่ในห้องพระแหละมั้ง" }
     }
   ]
 }

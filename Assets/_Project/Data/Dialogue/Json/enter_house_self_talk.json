@@ -3,8 +3,9 @@
   "type": "full",
   "lines": [
     {
-      "speaker": { "en": "Phawin", "th": "ภวิน" },
-      "text": { "en": "Then I'll go inside first.", "th": "งั้นเข้าบ้านก่อนละกัน" }
+      "character": "Player",
+      "speaker": { "en": "ภวิน", "th": "ภวิน" },
+      "text": { "en": "งั้นเข้าบ้านก่อนละกัน", "th": "งั้นเข้าบ้านก่อนละกัน" }
     }
   ]
 }
