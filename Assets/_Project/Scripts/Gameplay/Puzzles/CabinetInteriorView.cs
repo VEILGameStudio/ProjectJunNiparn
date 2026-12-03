@@ -36,6 +36,9 @@ public class CabinetInteriorView : InteractableBase
     [Tooltip("Tick: the picture opens by itself the moment this object is switched on (right after the code lock is solved). Keep the object switched OFF in the scene, or the picture opens when the game starts. Untick: the player must click the cabinet.")]
     [SerializeField] private bool openWhenSwitchedOn = true;
 
+    [Tooltip("Tick: when the picture opens by itself, the screen fades to black and then fades back in on the picture (like a scene change). Untick: it appears at once. Clicking the cabinet later never fades.")]
+    [SerializeField] private bool fadeWhenSwitchedOn = true;
+
     private bool pausedByThis;
     private bool didStart;
 
@@ -44,7 +47,7 @@ public class CabinetInteriorView : InteractableBase
         didStart = true;
         if (openWhenSwitchedOn && isActiveAndEnabled)
         {
-            ShowInterior();
+            ShowInteriorAfterSwitchOn();
         }
         if (interiorPanel == null)
         {
@@ -76,7 +79,7 @@ public class CabinetInteriorView : InteractableBase
         }
         if (openWhenSwitchedOn && Application.isPlaying && didStart)
         {
-            ShowInterior();
+            ShowInteriorAfterSwitchOn();
         }
     }
 
@@ -97,6 +100,27 @@ public class CabinetInteriorView : InteractableBase
     protected override void OnInteract(PlayerContext player)
     {
         ShowInterior();
+    }
+
+    // Opens the picture right after this object was switched on: behind a fade when allowed.
+    private void ShowInteriorAfterSwitchOn()
+    {
+        SceneLoader loader = GameManager.Instance != null ? GameManager.Instance.SceneLoader : null;
+        if (fadeWhenSwitchedOn && loader != null && !loader.IsBusy)
+        {
+            loader.RunBehindFade(ShowInteriorIfStillOn);
+            return;
+        }
+        ShowInterior();
+    }
+
+    // Called while the screen is black. Does nothing if this object was switched off meanwhile.
+    private void ShowInteriorIfStillOn()
+    {
+        if (isActiveAndEnabled)
+        {
+            ShowInterior();
+        }
     }
 
     // Shows the picture and pauses. Safe to call twice.
