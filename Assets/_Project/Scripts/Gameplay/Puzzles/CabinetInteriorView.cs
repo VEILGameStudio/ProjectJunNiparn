@@ -109,7 +109,7 @@ public class CabinetInteriorView : InteractableBase
         interiorPanel.SetActive(true);
         if (!pausedByThis && GameManager.Instance != null && GameManager.Instance.PauseManager != null)
         {
-            GameManager.Instance.PauseManager.Pause(this);
+            GameManager.Instance.PauseManager.Pause(this, true);
             pausedByThis = true;
         }
     }
