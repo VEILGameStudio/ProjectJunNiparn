@@ -2,14 +2,15 @@
 // The close-up view of the taped cookie box. It opens when the player clicks the cookie box
 // in the world, and the game is paused while it is open.
 //   - Player has no Cutter: only the taped box is shown.
-//   - Player has the Cutter: the cutter is shown next to the box. Clicking it cuts the tape,
-//     the lid slides off, and the box stays open from then on.
+//   - Player has the Cutter (held in hand, or in the bag): clicking the taped box (Box Button) cuts
+//     the tape, the lid slides off, and the box stays open from then on.
+//   - Old way still works: a Cutter Button inside the close-up, shown only when the player has the cutter.
 // Inside the open box there can be a key (Key Item). The player clicks it to take it into the bag.
 // Anything else the open box unlocks is wired on CookieBoxInteractable's On Opened.
 //
 // Put this on: the "CloseUp" panel inside the CookieBoxPuzzle prefab (under its own Canvas).
 //   The panel starts switched off. CookieBoxInteractable switches it on.
-// Assign in Inspector: Cutter Item, Cutter Button, Cut Layer, Tape Scraps, Opened Layer, Lid,
+// Assign in Inspector: Cutter Item, Box Button, (optional) Cutter Button, Cut Layer, Tape Scraps, Opened Layer, Lid,
 //   Close Button, and (optional) Key Item + Key Button. The prefab made by Tools > JunNiparn > Create Cookie Box Prefab has them all.
 
 using System.Collections;
@@ -25,8 +26,11 @@ public class CookieBoxCloseUp : MonoBehaviour
     [Tooltip("Tick if carrying the cutter in the bag is not enough: the player must be HOLDING it (hand slot of the inventory screen).")]
     [SerializeField] private bool cutterMustBeHeld;
 
-    [Tooltip("The cutter picture the player clicks to cut the tape. Hidden when the player has no cutter.")]
+    [Tooltip("OPTIONAL. A cutter picture inside this close-up. Leave EMPTY to use the cutter from the bag instead: the player holds it and clicks the box.")]
     [SerializeField] private Button cutterButton;
+
+    [Tooltip("The taped box picture (it needs a Button on it). With the cutter in hand (or in the bag, if Cutter Must Be Held is off), clicking it cuts the tape.")]
+    [SerializeField] private Button boxButton;
 
     [Header("Box Layers (all switched off at the start)")]
     [Tooltip("Shown as soon as the tape is cut: the box with the tape gone (cookie.png).")]
@@ -81,6 +85,10 @@ public class CookieBoxCloseUp : MonoBehaviour
         {
             cutterButton.onClick.AddListener(CutTape);
         }
+        if (boxButton != null)
+        {
+            boxButton.onClick.AddListener(CutTape);
+        }
         if (closeButton != null)
         {
             closeButton.onClick.AddListener(Hide);
@@ -96,6 +104,10 @@ public class CookieBoxCloseUp : MonoBehaviour
         if (cutterButton != null)
         {
             cutterButton.onClick.RemoveListener(CutTape);
+        }
+        if (boxButton != null)
+        {
+            boxButton.onClick.RemoveListener(CutTape);
         }
         if (closeButton != null)
         {
@@ -222,6 +234,12 @@ public class CookieBoxCloseUp : MonoBehaviour
         {
             return;
         }
+        // Checked at click time, so a cutter taken into the hand a moment ago counts.
+        Inventory playerInventory = inventory != null ? inventory : GetGameInventory();
+        if (!CanShowCutter(playerInventory, cutterItem, cutterMustBeHeld, boxOpened))
+        {
+            return;
+        }
         cutRoutine = StartCoroutine(CutAndOpen());
         RefreshCutter();
     }
@@ -318,9 +336,9 @@ public class CookieBoxCloseUp : MonoBehaviour
         {
             Debug.LogError($"CookieBoxCloseUp on '{name}': Cutter Item is not assigned. Drag Cutter_Item (Assets/Puzzle/box) here.", this);
         }
-        if (cutterButton == null)
+        if (boxButton == null && cutterButton == null)
         {
-            Debug.LogError($"CookieBoxCloseUp on '{name}': Cutter Button is not assigned. Drag the 'Cutter' child here.", this);
+            Debug.LogError($"CookieBoxCloseUp on '{name}': Box Button is not assigned. Add a Button to the taped box picture and drag it here, or the player cannot cut the tape.", this);
         }
         if (keyItem != null && keyButton == null)
         {
