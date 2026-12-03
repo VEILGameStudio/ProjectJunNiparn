@@ -12784,7 +12784,7 @@ SpriteRenderer:
   m_Size: {x: 81.92, y: 81.92}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 1
+  m_WasSpriteAssigned: 0
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
 --- !u!1 &18644323
@@ -24258,7 +24258,7 @@ SpriteRenderer:
   m_Size: {x: 81.92, y: 81.92}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 1
+  m_WasSpriteAssigned: 0
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
 --- !u!1001 &402995685
@@ -30211,9 +30211,9 @@ Camera:
     height: 1
   near clip plane: 0.1
   far clip plane: 5000
-  field of view: 25
+  field of view: 19
   orthographic: 1
-  orthographic size: 6
+  orthographic size: 5
   m_Depth: 0
   m_CullingMask:
     serializedVersion: 2
@@ -30237,8 +30237,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 614348457}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.23911761, y: 0.36964384, z: -0.09904577, w: 0.8923991}
-  m_LocalPosition: {x: -20.38545, y: 11.25, z: -12.247449}
+  m_LocalRotation: {x: 0.08715574, y: 0, z: 0, w: 0.9961947}
+  m_LocalPosition: {x: -8.138, y: 5.4729633, z: -19.696156}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -32181,7 +32181,7 @@ SpriteRenderer:
   m_Size: {x: 81.92, y: 81.92}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 1
+  m_WasSpriteAssigned: 0
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
 --- !u!4 &666386061
@@ -33394,7 +33394,7 @@ SpriteRenderer:
   m_Size: {x: 81.92, y: 81.92}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 1
+  m_WasSpriteAssigned: 0
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
 --- !u!1 &703021705
@@ -35714,6 +35714,16 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d2a79334a87bd07aa3a92a45f303a64f, type: 3}
+--- !u!1 &767768000 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4857613020785413433, guid: a4bc67ccc14bffe428f07353d093970c, type: 3}
+  m_PrefabInstance: {fileID: 970069647}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &767768003 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 9084629720547158284, guid: a4bc67ccc14bffe428f07353d093970c, type: 3}
+  m_PrefabInstance: {fileID: 970069647}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &770191252 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7417907063142612059, guid: 50e9c460b2035714b9c3be0bbb493fbc, type: 3}
@@ -36975,7 +36985,7 @@ SpriteRenderer:
   m_Size: {x: 81.92, y: 81.92}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 1
+  m_WasSpriteAssigned: 0
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
 --- !u!1 &808450389
@@ -37195,7 +37205,7 @@ PrefabInstance:
     - target: {fileID: 2367656400593098729, guid: 59be0e5fea92cb84fb3a799725708bdf, type: 3}
       propertyPath: boxImage
       value: 
-      objectReference: {fileID: 1012877562}
+      objectReference: {fileID: 767768000}
     - target: {fileID: 2367656400593098729, guid: 59be0e5fea92cb84fb3a799725708bdf, type: 3}
       propertyPath: closeBtn
       value: 
@@ -37203,7 +37213,7 @@ PrefabInstance:
     - target: {fileID: 2367656400593098729, guid: 59be0e5fea92cb84fb3a799725708bdf, type: 3}
       propertyPath: boxPuzzle
       value: 
-      objectReference: {fileID: 168647066}
+      objectReference: {fileID: 0}
     - target: {fileID: 2367656400593098729, guid: 59be0e5fea92cb84fb3a799725708bdf, type: 3}
       propertyPath: confirmBtn
       value: 
@@ -41035,7 +41045,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 0}
+    m_TransformParent: {fileID: 1005395702}
     m_Modifications:
     - target: {fileID: 4604483816477030562, guid: a4bc67ccc14bffe428f07353d093970c, type: 3}
       propertyPath: m_Size.x
@@ -41065,17 +41075,21 @@ PrefabInstance:
       propertyPath: m_Name
       value: CabinetInteriorPuzzle
       objectReference: {fileID: 0}
+    - target: {fileID: 4857613020785413433, guid: a4bc67ccc14bffe428f07353d093970c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 9084629720547158284, guid: a4bc67ccc14bffe428f07353d093970c, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 200.7
+      value: 4.800003
       objectReference: {fileID: 0}
     - target: {fileID: 9084629720547158284, guid: a4bc67ccc14bffe428f07353d093970c, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.000000011030352
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 9084629720547158284, guid: a4bc67ccc14bffe428f07353d093970c, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 30.064783
+      value: -2.8352184
       objectReference: {fileID: 0}
     - target: {fileID: 9084629720547158284, guid: a4bc67ccc14bffe428f07353d093970c, type: 3}
       propertyPath: m_LocalRotation.w
@@ -41083,15 +41097,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9084629720547158284, guid: a4bc67ccc14bffe428f07353d093970c, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 9084629720547158284, guid: a4bc67ccc14bffe428f07353d093970c, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 9084629720547158284, guid: a4bc67ccc14bffe428f07353d093970c, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 9084629720547158284, guid: a4bc67ccc14bffe428f07353d093970c, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -42101,6 +42115,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 767768003}
   - {fileID: 1618038638}
   - {fileID: 1940555629}
   - {fileID: 1633112604}
@@ -56333,19 +56348,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1511986625}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1929762714}
-        m_TargetAssemblyTypeName: SceneButtons, Assembly-CSharp
-        m_MethodName: GoToScene
-        m_Mode: 5
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: boxpuzzle1
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &1511986625
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -73867,4 +73870,3 @@ SceneRoots:
   - {fileID: 80049997}
   - {fileID: 2069399470}
   - {fileID: 1313694975}
-  - {fileID: 970069647}
