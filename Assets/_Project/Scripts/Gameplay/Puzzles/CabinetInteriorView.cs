@@ -32,10 +32,20 @@ public class CabinetInteriorView : InteractableBase
     [Tooltip("The button that closes the picture and goes back to the game.")]
     [SerializeField] private Button closeButton;
 
+    [Header("Opening")]
+    [Tooltip("Tick: the picture opens by itself the moment this object is switched on (right after the code lock is solved). Keep the object switched OFF in the scene, or the picture opens when the game starts. Untick: the player must click the cabinet.")]
+    [SerializeField] private bool openWhenSwitchedOn = true;
+
     private bool pausedByThis;
+    private bool didStart;
 
     protected override void OnStarted()
     {
+        didStart = true;
+        if (openWhenSwitchedOn && isActiveAndEnabled)
+        {
+            ShowInterior();
+        }
         if (interiorPanel == null)
         {
             Debug.LogError($"CabinetInteriorView on '{name}': Interior Panel is not assigned. Drag the 'InteriorPanel' child here.", this);
@@ -64,6 +74,10 @@ public class CabinetInteriorView : InteractableBase
         {
             closeButton.onClick.AddListener(HideInterior);
         }
+        if (openWhenSwitchedOn && Application.isPlaying && didStart)
+        {
+            ShowInterior();
+        }
     }
 
     protected override void OnDisabled()
@@ -81,6 +95,12 @@ public class CabinetInteriorView : InteractableBase
 
     // Clicked: show the inside of the cabinet and pause the game.
     protected override void OnInteract(PlayerContext player)
+    {
+        ShowInterior();
+    }
+
+    // Shows the picture and pauses. Safe to call twice.
+    private void ShowInterior()
     {
         if (interiorPanel == null)
         {
