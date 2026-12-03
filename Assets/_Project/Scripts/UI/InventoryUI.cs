@@ -158,8 +158,9 @@ public class InventoryUI : MonoBehaviour
     // Opens the inventory and freezes the game.
     public void Open()
     {
-        // Only open during normal play, not during a cutscene or game over.
-        if (isOpen || (GameManager.Instance != null && !GameManager.Instance.IsPlaying))
+        // Open during normal play, or on top of a puzzle screen that allows the bag.
+        // Never during a cutscene, game over or a menu.
+        if (isOpen || !CanOpenNow())
         {
             return;
         }
@@ -176,6 +177,18 @@ public class InventoryUI : MonoBehaviour
         {
             GameManager.Instance.PauseManager.Pause(this);
         }
+    }
+
+    // True when the game is playing, or frozen only by puzzle screens that allow the bag.
+    private bool CanOpenNow()
+    {
+        if (GameManager.Instance == null || GameManager.Instance.IsPlaying)
+        {
+            return true;
+        }
+
+        PauseManager pauseManager = GameManager.Instance.PauseManager;
+        return pauseManager != null && pauseManager.InventoryAllowed;
     }
 
     // Closes the inventory and unfreezes the game.

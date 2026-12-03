@@ -20,8 +20,42 @@ public class PauseManager : MonoBehaviour
     // The things currently asking the game to stay paused (menu, inventory, ...).
     private readonly HashSet<object> pauseSources = new HashSet<object>();
 
+    // The sources that allow the bag to open while the game is frozen (puzzle screens).
+    private readonly HashSet<object> inventoryAllowedSources = new HashSet<object>();
+
     // True while the game is frozen.
     public bool IsPaused => pauseSources.Count > 0;
+
+    // True when the game is frozen only by sources that allow the bag (puzzle screens).
+    public bool InventoryAllowed
+    {
+        get
+        {
+            if (pauseSources.Count == 0)
+            {
+                return false;
+            }
+
+            foreach (object source in pauseSources)
+            {
+                if (!inventoryAllowedSources.Contains(source))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+    }
+
+    // Freezes the game. allowInventory = true lets the bag open on top (puzzle screens).
+    public void Pause(object source, bool allowInventory)
+    {
+        if (source != null && allowInventory)
+        {
+            inventoryAllowedSources.Add(source);
+        }
+        Pause(source);
+    }
 
     // Freezes the game because this source (a menu or inventory) opened.
     public void Pause(object source)
@@ -52,6 +86,8 @@ public class PauseManager : MonoBehaviour
         {
             return;
         }
+
+        inventoryAllowedSources.Remove(source);
 
         if (pauseSources.Count == 0)
         {
