@@ -41,6 +41,7 @@ public class CabinetInteriorView : InteractableBase
 
     private bool pausedByThis;
     private bool didStart;
+    private bool autoOpened; // the picture opens by itself only once, not every time the zone is re-entered
 
     protected override void OnStarted()
     {
@@ -105,12 +106,17 @@ public class CabinetInteriorView : InteractableBase
     // Opens the picture right after this object was switched on: behind a fade when allowed.
     private void ShowInteriorAfterSwitchOn()
     {
+        if (autoOpened)
+        {
+            return;
+        }
         SceneLoader loader = GameManager.Instance != null ? GameManager.Instance.SceneLoader : null;
         if (fadeWhenSwitchedOn && loader != null && !loader.IsBusy)
         {
             loader.RunBehindFade(ShowInteriorIfStillOn);
             return;
         }
+        autoOpened = true;
         ShowInterior();
     }
 
@@ -119,6 +125,7 @@ public class CabinetInteriorView : InteractableBase
     {
         if (isActiveAndEnabled)
         {
+            autoOpened = true;
             ShowInterior();
         }
     }
