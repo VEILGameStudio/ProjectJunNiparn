@@ -26,10 +26,10 @@
 # PR comments and reviews skip the request check and work as before.
 #
 # `-fable` on an issue (Oak asked 2026-12-07) runs the `fable` job instead of the normal work, using
-# .github/scripts/fable.sh from main:
-#   "-fable ช่วยเช็คว่าทับกับอะไรไหม"           -> Fable 5.2 checks for overlap with other work, read-only
-#   "-fable ช่วย loop จนกว่าจะได้คะแนน 8/10 นะ" -> a worker builds, Fable scores against the reference,
-#                                                 repeat until the score or FABLE_MAX_ROUNDS is reached
+# .github/scripts/fable.sh from main. Fable 5.2 only reviews (read-only) and writes an improved prompt
+# that the teammate can send to @claude; it never does the work itself.
+#   "-fable ช่วยเช็คว่าทับกับอะไรไหม" -> checks for overlap with other issues, dev, existing systems, locked rules
+#   "-fable ช่วยตรวจให้ได้ 8/10 นะ"   -> scores the issue's branch (or the request) out of 10 against the reference
 
 name: Claude
 
@@ -63,7 +63,6 @@ env:
   TEMP_APPROVERS_UNTIL: "2026-11-21T02:05:00Z"
   # `-fable` (Oak 2026-12-07). Fable needs a plan with Fable usage; without it the script falls back to Opus.
   FABLE_MODEL: claude-fable-5-2
-  FABLE_MAX_ROUNDS: "5"        # most work+score rounds one `-fable` loop may run (each round uses quota)
   FABLE_DEFAULT_TARGET: "8"    # target score when the command gives no n/10
 
 jobs:
@@ -307,7 +306,7 @@ jobs:
           claude_args: |
             --model ${{ steps.model.outputs.model }}
             --allowedTools "Bash,Read,Edit,MultiEdit,Write,Glob,Grep,LS,WebFetch,WebSearch,TodoWrite,Task,Agent"
-            --append-system-prompt "You are working on Project Juniparn (Unity). Before doing anything: read CLAUDE.md (the spec) and follow .claude/rules/team-requests.md exactly, including its fixed order of steps and the locked rules; use the matching skill in .claude/skills/ for the request type. If the issue ticks Props 3/4, the request is a painted box-shaped prop for a ThreeQuarter room: use the add-prop-threequarter skill and follow its steps in order. On an issue, a request checker (Claude Opus) may already have talked with the teammate in the comments to make the request clear: treat the whole thread as the request, including the teammate's answers and the assumptions the reviewer listed, and do not ask again what was already answered. If the triggering comment has no @claude, it is the teammate's last answer to the reviewer. When running on Opus (--Opusmodel), also ask the matching advisor agent in .claude/agents/ for extra analysis on any request type, not only C, D, E, and use the unity-reviewer agent before hand-back as usual. Before editing (types C, D, E) ask the matching advisor agent in .claude/agents/ and show its advice to the teammate; before handing back, run the unity-reviewer agent and fix its blockers. When someone asks you to check or review a pull request, run the unity-reviewer agent on it and post its result. Reply to teammates in simple Thai; code, comments and file names stay in English. If the request would change design, a locked rule, or Oak-only core code, do not implement it: write a design-change proposal (design-change-proposal skill) as your reply and tag @oak-kittanai. Unity cannot run here, so say clearly what the teammate must check in the Editor. Work for issues starts from the test-dev branch (the staging branch for experiments before dev). Commit and push your branch, but do not open a pull request and do not merge for issues: after you finish, the workflow itself asks the requester whether to merge into test-dev. Never target main or dev. ${{ steps.who.outputs.note }}"
+            --append-system-prompt "You are working on Project Juniparn (Unity). Before doing anything: read CLAUDE.md (the spec) and follow .claude/rules/team-requests.md exactly, including its fixed order of steps and the locked rules; use the matching skill in .claude/skills/ for the request type. If the issue ticks Props 3/4, the request is a painted box-shaped prop for a ThreeQuarter room: use the add-prop-threequarter skill and follow its steps in order. On an issue, a request checker (Claude Opus) may already have talked with the teammate in the comments to make the request clear: treat the whole thread as the request, including the teammate's answers and the assumptions the reviewer listed, and do not ask again what was already answered. If the triggering comment has no @claude, it is the teammate's last answer to the reviewer. A comment from github-actions with a 'Prompt ที่ Fable ปรับให้' block is Fable's review of the issue (it never edits files); when the teammate asks you to follow Fable's prompt, the latest such block is the request, still checked against the locked rules. When running on Opus (--Opusmodel), also ask the matching advisor agent in .claude/agents/ for extra analysis on any request type, not only C, D, E, and use the unity-reviewer agent before hand-back as usual. Before editing (types C, D, E) ask the matching advisor agent in .claude/agents/ and show its advice to the teammate; before handing back, run the unity-reviewer agent and fix its blockers. When someone asks you to check or review a pull request, run the unity-reviewer agent on it and post its result. Reply to teammates in simple Thai; code, comments and file names stay in English. If the request would change design, a locked rule, or Oak-only core code, do not implement it: write a design-change proposal (design-change-proposal skill) as your reply and tag @oak-kittanai. Unity cannot run here, so say clearly what the teammate must check in the Editor. Work for issues starts from the test-dev branch (the staging branch for experiments before dev). Commit and push your branch, but do not open a pull request and do not merge for issues: after you finish, the workflow itself asks the requester whether to merge into test-dev. Never target main or dev. ${{ steps.who.outputs.note }}"
 
       # After the work: if the issue's branch has new commits, ask the requester whether to merge into test-dev.
       - name: Ask whether to merge into test-dev
@@ -332,7 +331,8 @@ jobs:
           fi
 
   # ---------------------------------------------------------------- -fable
-  # Oak asked (2026-12-07). Overlap check, or a work + score loop judged by Fable. See .github/scripts/fable.sh.
+  # Oak asked (2026-12-07). Fable reviews only (overlap check or a score against the reference) and writes an
+  # improved prompt. Read-only: it never commits. See .github/scripts/fable.sh.
   fable:
     if: |
       (github.event_name == 'issue_comment' && github.event.comment.user.type != 'Bot' && !github.event.issue.pull_request &&
@@ -341,9 +341,9 @@ jobs:
       (github.event_name == 'issues' && github.event.action == 'opened' &&
         (contains(github.event.issue.body, '-fable') || contains(github.event.issue.title, '-fable')))
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 45
     permissions:
-      contents: write
+      contents: read
       issues: write
     steps:
       - name: Checkout test-dev
