@@ -24,6 +24,12 @@
 #      closes the issue, and deletes the issue's branches. Closing an issue any other way also
 #      deletes its claude/issue-<number>-* branches (and codex/issue-<number>-* from codex.yml).
 # PR comments and reviews skip the request check and work as before.
+#
+# `-fable` on an issue (Oak asked 2026-12-07) runs the `fable` job instead of the normal work, using
+# .github/scripts/fable.sh from main:
+#   "-fable ช่วยเช็คว่าทับกับอะไรไหม"           -> Fable 5.2 checks for overlap with other work, read-only
+#   "-fable ช่วย loop จนกว่าจะได้คะแนน 8/10 นะ" -> a worker builds, Fable scores against the reference,
+#                                                 repeat until the score or FABLE_MAX_ROUNDS is reached
 
 name: Claude
 
@@ -55,15 +61,21 @@ env:
   # TEMP_APPROVERS_UNTIL (UTC) they are treated like any other teammate again, with no edit needed.
   TEMP_APPROVER_LOGINS: nasrintohmi2004-dev
   TEMP_APPROVERS_UNTIL: "2026-11-21T02:05:00Z"
+  # `-fable` (Oak 2026-12-07). Fable needs a plan with Fable usage; without it the script falls back to Opus.
+  FABLE_MODEL: claude-fable-5-2
+  FABLE_MAX_ROUNDS: "5"        # most work+score rounds one `-fable` loop may run (each round uses quota)
+  FABLE_DEFAULT_TARGET: "8"    # target score when the command gives no n/10
 
 jobs:
   # ---------------------------------------------------------------- review + work
   claude:
     if: |
       (github.event_name == 'issues' && (github.event.action == 'opened' || github.event.action == 'assigned') &&
+        !contains(github.event.issue.body, '-fable') && !contains(github.event.issue.title, '-fable') &&
         (contains(github.event.issue.body, '@claude') || contains(github.event.issue.title, '@claude'))) ||
       (github.event_name == 'issue_comment' && github.event.comment.user.type != 'Bot' &&
         !startsWith(github.event.comment.body, '/merge') && !startsWith(github.event.comment.body, '/nomerge') &&
+        (github.event.issue.pull_request || !contains(github.event.comment.body, '-fable')) &&
         (contains(github.event.comment.body, '@claude') ||
           (!github.event.issue.pull_request && contains(github.event.issue.labels.*.name, 'needs-info')))) ||
       (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude')) ||
@@ -318,6 +330,50 @@ jobs:
 
           ตอนปิด issue ระบบจะลบ branch ของ issue นี้ให้อัตโนมัติ (คนที่ตอบได้: คนเปิด issue หรือ $APPROVER_LOGINS)"
           fi
+
+  # ---------------------------------------------------------------- -fable
+  # Oak asked (2026-12-07). Overlap check, or a work + score loop judged by Fable. See .github/scripts/fable.sh.
+  fable:
+    if: |
+      (github.event_name == 'issue_comment' && github.event.comment.user.type != 'Bot' && !github.event.issue.pull_request &&
+        !startsWith(github.event.comment.body, '/merge') && !startsWith(github.event.comment.body, '/nomerge') &&
+        contains(github.event.comment.body, '-fable')) ||
+      (github.event_name == 'issues' && github.event.action == 'opened' &&
+        (contains(github.event.issue.body, '-fable') || contains(github.event.issue.title, '-fable')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - name: Checkout test-dev
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.STAGING_BRANCH }}
+          fetch-depth: 0
+          lfs: true
+
+      # The script lives on main with this workflow, so take it from there (test-dev may not have it).
+      - name: Get the -fable script from main
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: .wf
+          sparse-checkout: .github/scripts
+          lfs: false
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Run -fable
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+          ACTOR: ${{ github.actor }}
+          TRIGGER_TEXT: ${{ github.event_name == 'issues' && format('{0} {1}', github.event.issue.title, github.event.issue.body) || github.event.comment.body }}
+        run: bash .wf/.github/scripts/fable.sh
 
   # ---------------------------------------------------------------- /merge and /nomerge
   merge:
