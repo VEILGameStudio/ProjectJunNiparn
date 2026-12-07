@@ -9,10 +9,12 @@
 # This file must live on the default branch (main) for issue/comment events to trigger it.
 #
 # How an issue flows (Oak asked 2026-11-15):
-#   1. A teammate opens an issue with @claude. Fable 5.2 reads it first. If something is missing or
-#      clashes with a locked rule, Fable replies with questions and labels the issue `needs-info`.
-#      While `needs-info` is on, ANY reply from a person (no @claude needed) goes back to Fable,
-#      like a chat. When Fable is satisfied it labels the issue `ready` and the work starts.
+#   1. A teammate opens an issue with @claude. Opus 5.5 (with the read-only advisor agents in
+#      .claude/agents/) reads it first. If something is missing or clashes with a locked rule, it replies
+#      with questions and labels the issue `needs-info`. While `needs-info` is on, ANY reply from a person
+#      (no @claude needed) goes back to the checker, like a chat. When it is satisfied it labels the issue
+#      `ready` and the work starts. (Was Fable 5.2 until 2026-12-01: Oak's Pro plan has no Fable in its
+#      limits, so that check never ran.)
 #   2. The work (Sonnet, or Opus with --Opusmodel) happens on top of `test-dev`, the staging branch
 #      for experiments before `dev`. Claude pushes a branch named claude/issue-<number>-<time>.
 #   3. When that branch has new commits, the workflow asks the requester in the issue:
@@ -20,8 +22,14 @@
 #      Only the person who opened the issue, or Oak, can answer.
 #   4. `/merge` merges the branch into test-dev with Oak's git name (kittanai) as the author,
 #      closes the issue, and deletes the issue's branches. Closing an issue any other way also
-#      deletes its claude/issue-<number>-* branches.
-# PR comments and reviews skip the Fable check and work as before.
+#      deletes its claude/issue-<number>-* branches (and codex/issue-<number>-* from codex.yml).
+# PR comments and reviews skip the request check and work as before.
+#
+# `-fable` on an issue (Oak asked 2026-12-07) runs the `fable` job instead of the normal work, using
+# .github/scripts/fable.sh from main. Fable 5.2 only reviews (read-only) and writes an improved prompt
+# that the teammate can send to @claude; it never does the work itself.
+#   "-fable ช่วยเช็คว่าทับกับอะไรไหม" -> checks for overlap with other issues, dev, existing systems, locked rules
+#   "-fable ช่วยตรวจให้ได้ 8/10 นะ"   -> scores the issue's branch (or the request) out of 10 against the reference
 
 name: Claude
 
@@ -53,15 +61,20 @@ env:
   # TEMP_APPROVERS_UNTIL (UTC) they are treated like any other teammate again, with no edit needed.
   TEMP_APPROVER_LOGINS: nasrintohmi2004-dev
   TEMP_APPROVERS_UNTIL: "2026-11-21T02:05:00Z"
+  # `-fable` (Oak 2026-12-07). Fable needs a plan with Fable usage; without it the script falls back to Opus.
+  FABLE_MODEL: claude-fable-5-2
+  FABLE_DEFAULT_TARGET: "8"    # target score when the command gives no n/10
 
 jobs:
   # ---------------------------------------------------------------- review + work
   claude:
     if: |
       (github.event_name == 'issues' && (github.event.action == 'opened' || github.event.action == 'assigned') &&
+        !contains(github.event.issue.body, '-fable') && !contains(github.event.issue.title, '-fable') &&
         (contains(github.event.issue.body, '@claude') || contains(github.event.issue.title, '@claude'))) ||
       (github.event_name == 'issue_comment' && github.event.comment.user.type != 'Bot' &&
         !startsWith(github.event.comment.body, '/merge') && !startsWith(github.event.comment.body, '/nomerge') &&
+        (github.event.issue.pull_request || !contains(github.event.comment.body, '-fable')) &&
         (contains(github.event.comment.body, '@claude') ||
           (!github.event.issue.pull_request && contains(github.event.issue.labels.*.name, 'needs-info')))) ||
       (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude')) ||
@@ -148,9 +161,9 @@ jobs:
           echo "approved=$approved" >> "$GITHUB_OUTPUT"
           echo "note=$note" >> "$GITHUB_OUTPUT"
 
-      # Decide whether Fable must read the request first: every issue that is not labelled `ready` yet.
+      # Decide whether the checker must read the request first: every issue that is not labelled `ready` yet.
       # PR comments/reviews and issues already labelled `ready` go straight to the work.
-      - name: Does Fable need to review first?
+      - name: Does the request need checking first?
         id: gate
         if: steps.prop34.outputs.ok == 'true'
         env:
@@ -161,22 +174,23 @@ jobs:
         run: |
           review=false
           if [ "$EVENT_NAME" = "issues" ] || { [ "$EVENT_NAME" = "issue_comment" ] && [ "$IS_PR" != "true" ]; }; then
-            gh label create needs-info --repo "$GITHUB_REPOSITORY" --color FBCA04 --description "Claude (Fable) is waiting for more information" --force >/dev/null
-            gh label create ready --repo "$GITHUB_REPOSITORY" --color 0E8A16 --description "Request checked by Fable; Claude may work on it" --force >/dev/null
+            gh label create needs-info --repo "$GITHUB_REPOSITORY" --color FBCA04 --description "Claude is waiting for more information" --force >/dev/null
+            gh label create ready --repo "$GITHUB_REPOSITORY" --color 0E8A16 --description "Request checked; Claude may work on it" --force >/dev/null
             gh label create awaiting-merge --repo "$GITHUB_REPOSITORY" --color 1D76DB --description "Waiting for /merge or /nomerge from the requester" --force >/dev/null
             labels=$(gh issue view "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --json labels --jq '.labels[].name')
             if ! printf '%s\n' "$labels" | grep -qx ready; then
               review=true
-              # Give Fable the whole conversation as a file (removed again before the work starts).
+              # Give the checker the whole conversation as a file (removed again before the work starts).
               gh issue view "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --comments > .issue-thread.txt
             fi
           fi
           echo "review=$review" >> "$GITHUB_OUTPUT"
 
-      # Oak asked (2026-11-15): Fable 5.2 checks a request before any work starts and talks with the
-      # teammate in the issue until the request is clear. Read-only: Fable cannot edit or run anything.
-      # If this step fails (e.g. the plan has no Fable access), the work goes ahead as before.
-      - name: Fable reviews the request
+      # Oak asked (2026-11-15): a request is checked before any work starts, and the checker talks with the
+      # teammate in the issue until the request is clear. Oak (2026-12-01): the checker is Opus 5.5 and may
+      # ask the read-only advisor agents in .claude/agents/. It cannot edit or run anything.
+      # If this step fails, the work goes ahead as before.
+      - name: Opus checks the request
         id: review
         if: steps.gate.outputs.review == 'true'
         continue-on-error: true
@@ -187,6 +201,10 @@ jobs:
             You are the request checker for Project Juniparn (a Unity HD-2D puzzle game). A teammate (usually an intern)
             asked Claude for work in GitHub issue #${{ github.event.issue.number }}. Another Claude will do the work only
             after you say the request is ready. You do not do the work and you do not edit anything.
+
+            You may ask the read-only advisor agents in .claude/agents/ (unity-specialist, unity-shader-specialist,
+            unity-ui-specialist) for a second opinion when the request touches C#, shaders or UI, so your questions
+            point at what actually matters. Keep it short: at most two agent calls.
 
             Read these files:
             - .issue-thread.txt : the issue title, body and every comment so far, oldest first. Your own earlier replies
@@ -215,12 +233,12 @@ jobs:
             When ready = false, end by telling them to just reply in a new comment (no @claude needed).
             When ready = true, say briefly what will be built and list any assumptions; the work starts right after.
           claude_args: |
-            --model claude-fable-5-2
-            --allowedTools "Read,Glob,Grep"
-            --max-turns 15
+            --model opus
+            --allowedTools "Read,Glob,Grep,Task,Agent"
+            --max-turns 30
             --json-schema '{"type":"object","properties":{"ready":{"type":"boolean"},"reply":{"type":"string"}},"required":["ready","reply"]}'
 
-      - name: Post Fable's answer
+      - name: Post the checker's answer
         id: verdict
         if: steps.prop34.outputs.ok == 'true'
         env:
@@ -238,11 +256,11 @@ jobs:
             ready=$(printf '%s' "$REVIEW_JSON" | jq -r '.ready // empty' 2>/dev/null || true)
             reply=$(printf '%s' "$REVIEW_JSON" | jq -r '.reply // empty' 2>/dev/null || true)
             if [ -z "$ready" ]; then
-              echo "::warning::Fable review gave no answer (no access to the model, or it failed). Starting the work without it."
+              echo "::warning::The request check gave no answer (it failed). Starting the work without it."
               ready=true
             fi
             if [ -n "$reply" ]; then
-              printf '%s\n\n<sub>ตรวจคำขอโดย Claude Fable 5.2</sub>\n' "$reply" | gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file -
+              printf '%s\n\n<sub>ตรวจคำขอโดย Claude Opus 5.5</sub>\n' "$reply" | gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file -
             fi
             if [ "$ready" = "true" ]; then
               gh issue edit "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --add-label ready --remove-label needs-info >/dev/null 2>&1 || \
@@ -288,7 +306,7 @@ jobs:
           claude_args: |
             --model ${{ steps.model.outputs.model }}
             --allowedTools "Bash,Read,Edit,MultiEdit,Write,Glob,Grep,LS,WebFetch,WebSearch,TodoWrite,Task,Agent"
-            --append-system-prompt "You are working on Project Juniparn (Unity). Before doing anything: read CLAUDE.md (the spec) and follow .claude/rules/team-requests.md exactly, including its fixed order of steps and the locked rules; use the matching skill in .claude/skills/ for the request type. If the issue ticks Props 3/4, the request is a painted box-shaped prop for a ThreeQuarter room: use the add-prop-threequarter skill and follow its steps in order. On an issue, a reviewer (Claude Fable) may already have talked with the teammate in the comments to make the request clear: treat the whole thread as the request, including the teammate's answers and the assumptions the reviewer listed, and do not ask again what was already answered. If the triggering comment has no @claude, it is the teammate's last answer to the reviewer. Before editing (types C, D, E) ask the matching advisor agent in .claude/agents/ and show its advice to the teammate; before handing back, run the unity-reviewer agent and fix its blockers. When someone asks you to check or review a pull request, run the unity-reviewer agent on it and post its result. Reply to teammates in simple Thai; code, comments and file names stay in English. If the request would change design, a locked rule, or Oak-only core code, do not implement it: write a design-change proposal (design-change-proposal skill) as your reply and tag @oak-kittanai. Unity cannot run here, so say clearly what the teammate must check in the Editor. Work for issues starts from the test-dev branch (the staging branch for experiments before dev). Commit and push your branch, but do not open a pull request and do not merge for issues: after you finish, the workflow itself asks the requester whether to merge into test-dev. Never target main or dev. ${{ steps.who.outputs.note }}"
+            --append-system-prompt "You are working on Project Juniparn (Unity). Before doing anything: read CLAUDE.md (the spec) and follow .claude/rules/team-requests.md exactly, including its fixed order of steps and the locked rules; use the matching skill in .claude/skills/ for the request type. If the issue ticks Props 3/4, the request is a painted box-shaped prop for a ThreeQuarter room: use the add-prop-threequarter skill and follow its steps in order. On an issue, a request checker (Claude Opus) may already have talked with the teammate in the comments to make the request clear: treat the whole thread as the request, including the teammate's answers and the assumptions the reviewer listed, and do not ask again what was already answered. If the triggering comment has no @claude, it is the teammate's last answer to the reviewer. A comment from github-actions with a 'Prompt ที่ Fable ปรับให้' block is Fable's review of the issue (it never edits files); when the teammate asks you to follow Fable's prompt, the latest such block is the request, still checked against the locked rules. When running on Opus (--Opusmodel), also ask the matching advisor agent in .claude/agents/ for extra analysis on any request type, not only C, D, E, and use the unity-reviewer agent before hand-back as usual. Before editing (types C, D, E) ask the matching advisor agent in .claude/agents/ and show its advice to the teammate; before handing back, run the unity-reviewer agent and fix its blockers. When someone asks you to check or review a pull request, run the unity-reviewer agent on it and post its result. Reply to teammates in simple Thai; code, comments and file names stay in English. If the request would change design, a locked rule, or Oak-only core code, do not implement it: write a design-change proposal (design-change-proposal skill) as your reply and tag @oak-kittanai. Unity cannot run here, so say clearly what the teammate must check in the Editor. Work for issues starts from the test-dev branch (the staging branch for experiments before dev). Commit and push your branch, but do not open a pull request and do not merge for issues: after you finish, the workflow itself asks the requester whether to merge into test-dev. Never target main or dev. ${{ steps.who.outputs.note }}"
 
       # After the work: if the issue's branch has new commits, ask the requester whether to merge into test-dev.
       - name: Ask whether to merge into test-dev
@@ -311,6 +329,51 @@ jobs:
 
           ตอนปิด issue ระบบจะลบ branch ของ issue นี้ให้อัตโนมัติ (คนที่ตอบได้: คนเปิด issue หรือ $APPROVER_LOGINS)"
           fi
+
+  # ---------------------------------------------------------------- -fable
+  # Oak asked (2026-12-07). Fable reviews only (overlap check or a score against the reference) and writes an
+  # improved prompt. Read-only: it never commits. See .github/scripts/fable.sh.
+  fable:
+    if: |
+      (github.event_name == 'issue_comment' && github.event.comment.user.type != 'Bot' && !github.event.issue.pull_request &&
+        !startsWith(github.event.comment.body, '/merge') && !startsWith(github.event.comment.body, '/nomerge') &&
+        contains(github.event.comment.body, '-fable')) ||
+      (github.event_name == 'issues' && github.event.action == 'opened' &&
+        (contains(github.event.issue.body, '-fable') || contains(github.event.issue.title, '-fable')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout test-dev
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.STAGING_BRANCH }}
+          fetch-depth: 0
+          lfs: true
+
+      # The script lives on main with this workflow, so take it from there (test-dev may not have it).
+      - name: Get the -fable script from main
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: .wf
+          sparse-checkout: .github/scripts
+          lfs: false
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Run -fable
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+          ACTOR: ${{ github.actor }}
+          TRIGGER_TEXT: ${{ github.event_name == 'issues' && format('{0} {1}', github.event.issue.title, github.event.issue.body) || github.event.comment.body }}
+        run: bash .wf/.github/scripts/fable.sh
 
   # ---------------------------------------------------------------- /merge and /nomerge
   merge:
@@ -348,7 +411,8 @@ jobs:
           COMMENTER: ${{ github.event.comment.user.login }}
           ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
         run: |
-          branches=$(git ls-remote --heads origin "claude/issue-$ISSUE_NUMBER-*" | awk '{ sub("refs/heads/", "", $2); print $2 }' | sort)
+          # codex/issue-<n>-* branches come from codex.yml (Oak asked 2026-11-25); /merge handles both.
+          branches=$(git ls-remote --heads origin "claude/issue-$ISSUE_NUMBER-*" "codex/issue-$ISSUE_NUMBER-*" | awk '{ sub("refs/heads/", "", $2); print $2 }' | sort)
           say() { printf '%s\n' "$1" | gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file -; }
 
           # A temporary approver may answer on someone else's issue only until TEMP_APPROVERS_UNTIL.
@@ -360,7 +424,7 @@ jobs:
 
           if printf '%s' "$COMMENT_BODY" | grep -q '^/merge'; then
             if [ -z "$branches" ]; then
-              say "ไม่เจอ branch ของ issue นี้ (\`claude/issue-$ISSUE_NUMBER-*\`) จึงไม่มีอะไรให้รวม issue ยังเปิดอยู่"
+              say "ไม่เจอ branch ของ issue นี้ (\`claude/issue-$ISSUE_NUMBER-*\` หรือ \`codex/issue-$ISSUE_NUMBER-*\`) จึงไม่มีอะไรให้รวม issue ยังเปิดอยู่"
               exit 0
             fi
             git config user.name "$MERGE_AUTHOR_NAME"
@@ -390,7 +454,7 @@ jobs:
           fi
 
   # ---------------------------------------------------------------- issue closed by hand
-  # Closing an issue deletes its claude/issue-<number>-* branches. (A close made by the merge job above does not
+  # Closing an issue deletes its claude/issue-<number>-* and codex/issue-<number>-* branches. (A close made by the merge job above does not
   # start this job, because GitHub does not trigger workflows from the workflow's own token; that job cleans up itself.)
   cleanup:
     if: github.event_name == 'issues' && github.event.action == 'closed'
@@ -406,7 +470,7 @@ jobs:
           ISSUE_NUMBER: ${{ github.event.issue.number }}
         run: |
           deleted=""
-          for b in $(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/heads/claude/issue-$ISSUE_NUMBER-" --jq '.[].ref' | sed 's#^refs/heads/##'); do
+          for b in $(for prefix in claude codex; do gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/heads/$prefix/issue-$ISSUE_NUMBER-" --jq '.[].ref'; done | sed 's#^refs/heads/##'); do
             if gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$b" >/dev/null; then
               deleted="$deleted \`$b\`"
             fi
