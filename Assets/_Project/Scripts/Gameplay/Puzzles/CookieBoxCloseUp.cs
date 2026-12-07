@@ -12,6 +12,7 @@
 //   Close Button. The prefab made by Tools > JunNiparn > Create Cookie Box Prefab has them all.
 
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -40,6 +41,19 @@ public class CookieBoxCloseUp : MonoBehaviour
     [Tooltip("The lid (Cookie jar lid.png). It slides away when the box opens.")]
     [SerializeField] private RectTransform lid;
 
+    [Header("Hint Message (shown inside the close-up when the tape cannot be cut)")]
+    [Tooltip("Mini dialogue asset shown when the player has no cutter (for example Cookie_Box_Need_Cutter). Leave empty for no message.")]
+    [SerializeField] private MiniDialogueData noCutterMessage;
+
+    [Tooltip("Mini dialogue asset shown when the player has the cutter in the bag but is not holding it. Only used when Cutter Must Be Held is ticked. Leave empty to use the No Cutter Message.")]
+    [SerializeField] private MiniDialogueData cutterNotHeldMessage;
+
+    [Tooltip("A text label inside the CloseUp panel that shows the hint. Switched off at the start. The game's own mini popup would be hidden behind this close-up, so the hint is drawn here.")]
+    [SerializeField] private TMP_Text messageLabel;
+
+    [Tooltip("How many real seconds the hint stays on screen.")]
+    [SerializeField] private float messageSeconds = 3f;
+
     [Header("Buttons")]
     [Tooltip("The button that closes the close-up and goes back to the game.")]
     [SerializeField] private Button closeButton;
@@ -62,6 +76,7 @@ public class CookieBoxCloseUp : MonoBehaviour
     private bool lidStartSaved;
     private Vector2 lidStartPosition;
     private Coroutine cutRoutine;
+    private Coroutine messageRoutine;
 
     // True once the tape was cut and the box opened (now or in a loaded save).
     public bool BoxOpened => boxOpened;
@@ -96,6 +111,7 @@ public class CookieBoxCloseUp : MonoBehaviour
             FinishOpening();
         }
 
+        HideMessage();
         ResumeGame();
     }
 
@@ -107,6 +123,8 @@ public class CookieBoxCloseUp : MonoBehaviour
         gameObject.SetActive(true);
         PauseGame();
         RefreshCutter();
+        HideMessage();
+        ShowCutterHint();
     }
 
     // Closes the close-up. The game unpauses in OnDisable.
@@ -142,6 +160,72 @@ public class CookieBoxCloseUp : MonoBehaviour
             return false;
         }
         return InteractableBase.CheckRequiredItem(inventory, cutter, mustBeHeld) == RequiredItemResult.Ready;
+    }
+
+    // Picks the hint to show. Null means no hint: the box is open, or the player can cut.
+    // Public and static so a test can check it without a scene.
+    public static MiniDialogueData ChooseHint(RequiredItemResult itemCheck, bool boxAlreadyOpened, bool mustBeHeld, MiniDialogueData noCutter, MiniDialogueData notHeld)
+    {
+        if (boxAlreadyOpened || itemCheck == RequiredItemResult.Ready)
+        {
+            return null;
+        }
+        if (itemCheck == RequiredItemResult.NotHeld && mustBeHeld && notHeld != null)
+        {
+            return notHeld;
+        }
+        return noCutter;
+    }
+
+    // Shows the hint (for example "need something to cut the tape") for a few real seconds.
+    private void ShowCutterHint()
+    {
+        RequiredItemResult itemCheck = InteractableBase.CheckRequiredItem(inventory, cutterItem, cutterMustBeHeld);
+        MiniDialogueData hint = ChooseHint(itemCheck, boxOpened, cutterMustBeHeld, noCutterMessage, cutterNotHeldMessage);
+        if (hint == null)
+        {
+            if (!boxOpened && itemCheck != RequiredItemResult.Ready && noCutterMessage == null)
+            {
+                Debug.LogWarning($"CookieBoxCloseUp on '{name}': No Cutter Message is not assigned, so no hint is shown. Drag Cookie_Box_Need_Cutter here.", this);
+            }
+            return;
+        }
+        if (messageLabel == null)
+        {
+            Debug.LogError($"CookieBoxCloseUp on '{name}': Message Label is not assigned. Drag a TextMeshPro text inside the CloseUp panel here, or the hint cannot be seen.", this);
+            return;
+        }
+
+        string text = hint.Text.english;
+        if (GameManager.Instance != null && GameManager.Instance.Localization != null)
+        {
+            text = GameManager.Instance.Localization.Get(hint.Text);
+        }
+        messageLabel.text = text;
+        messageLabel.gameObject.SetActive(true);
+        messageRoutine = StartCoroutine(HideMessageAfter(messageSeconds));
+    }
+
+    // Hides the hint after the given real time (the game is paused, so not scaled time).
+    private IEnumerator HideMessageAfter(float seconds)
+    {
+        yield return new WaitForSecondsRealtime(seconds);
+        messageRoutine = null;
+        HideMessage();
+    }
+
+    // Hides the hint now and stops its timer.
+    private void HideMessage()
+    {
+        if (messageRoutine != null)
+        {
+            StopCoroutine(messageRoutine);
+            messageRoutine = null;
+        }
+        if (messageLabel != null)
+        {
+            messageLabel.gameObject.SetActive(false);
+        }
     }
 
     // Shows or hides the cutter for the current inventory.

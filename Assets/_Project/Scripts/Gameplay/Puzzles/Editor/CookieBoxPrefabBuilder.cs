@@ -180,6 +180,7 @@ public static class CookieBoxPrefabBuilder
         cutter.SetActive(false);
 
         Button closeButton = MakeCloseButton(panel.transform, uiLayer);
+        TMP_Text messageLabel = MakeMessageLabel(panel.transform, uiLayer);
 
         CookieBoxCloseUp closeUp = panel.AddComponent<CookieBoxCloseUp>();
         SerializedObject serialized = new SerializedObject(closeUp);
@@ -192,6 +193,7 @@ public static class CookieBoxPrefabBuilder
         serialized.FindProperty("openedLayer").objectReferenceValue = openedLayer;
         serialized.FindProperty("lid").objectReferenceValue = lid.GetComponent<RectTransform>();
         serialized.FindProperty("closeButton").objectReferenceValue = closeButton;
+        serialized.FindProperty("messageLabel").objectReferenceValue = messageLabel;
         serialized.ApplyModifiedPropertiesWithoutUndo();
 
         panel.SetActive(false);
@@ -245,6 +247,22 @@ public static class CookieBoxPrefabBuilder
         text.alignment = TextAlignmentOptions.Center;
         text.raycastTarget = false;
         return button;
+    }
+
+    // The hint text at the bottom of the close-up, switched off at the start.
+    private static TMP_Text MakeMessageLabel(Transform parent, int layer)
+    {
+        GameObject labelObject = MakeUiObject("MessageLabel", parent, layer);
+        RectTransform rect = labelObject.GetComponent<RectTransform>();
+        rect.anchoredPosition = new Vector2(0f, -380f);
+        rect.sizeDelta = new Vector2(1400f, 120f);
+        TextMeshProUGUI text = labelObject.AddComponent<TextMeshProUGUI>();
+        text.fontSize = 48f;
+        text.color = Color.white;
+        text.alignment = TextAlignmentOptions.Center;
+        text.raycastTarget = false;
+        labelObject.SetActive(false);
+        return text;
     }
 
     private static GameObject MakeUiObject(string objectName, Transform parent, int layer)
