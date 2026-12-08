@@ -129,6 +129,10 @@ public class CookieBoxCutterHint : MonoBehaviour
             text = GameManager.Instance.Localization.Get(hint.Text);
         }
         HideMessage();
+        if (messagePanel == null)
+        {
+            Debug.LogWarning($"CookieBoxCutterHint on '{name}': Message Panel is not assigned, so the hint has no background. Drag the background Image here.", this);
+        }
         messageLabel.text = text;
         if (messagePanel != null)
         {
