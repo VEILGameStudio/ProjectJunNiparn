@@ -1,6 +1,7 @@
 // CookieBoxCutterHint
-// Shows a short hint inside the cookie box close-up when the player cannot cut the tape,
-// for example "Cannot open it. Maybe I need something to cut the tape."
+// Shows a short hint inside the cookie box close-up when the player CLICKS the taped box
+// and cannot cut the tape, for example "Cannot open it. Maybe I need something to cut the tape."
+// Nothing is shown just because the close-up opened: the player must click the box first.
 //   - No cutter in the bag: shows No Cutter Message.
 //   - Cutter in the bag but not in hand (only when Cutter Must Be Held is ticked): shows Cutter Not Held Message.
 //   - Has the cutter, or the box is already open: shows nothing.
@@ -8,12 +9,14 @@
 // The game's own mini popup would be drawn BEHIND this close-up, so the hint is drawn by a label inside it.
 //
 // Put this on: the "CloseUp" panel (the same object that has CookieBoxCloseUp).
-// Assign in Inspector: Close Up, Cutter Item, No Cutter Message, Message Label.
+// Assign in Inspector: Close Up, Box Button, Cutter Item, No Cutter Message, Message Label.
+//   Message Panel is the background of the hint (an Image with the Message Label inside it).
 //   Optional: Cutter Not Held Message. Keep Cutter Item and Cutter Must Be Held the same as on CookieBoxCloseUp.
 
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 [RequireComponent(typeof(CookieBoxCloseUp))]
 public class CookieBoxCutterHint : MonoBehaviour
@@ -21,6 +24,9 @@ public class CookieBoxCutterHint : MonoBehaviour
     [Header("Close-up")]
     [Tooltip("The CookieBoxCloseUp on this same object. It tells us whether the box is already open.")]
     [SerializeField] private CookieBoxCloseUp closeUp;
+
+    [Tooltip("The taped box picture in the close-up ('Box' child) with a Button on it. Clicking it shows the hint. Raycast Target must be ticked on its Image.")]
+    [SerializeField] private Button boxButton;
 
     [Header("Cutter (same values as on CookieBoxCloseUp)")]
     [Tooltip("The item that cuts the tape (Cutter_Item).")]
@@ -37,7 +43,10 @@ public class CookieBoxCutterHint : MonoBehaviour
     [SerializeField] private MiniDialogueData cutterNotHeldMessage;
 
     [Header("Display")]
-    [Tooltip("A TextMeshPro text inside the CloseUp panel. Switched off at the start. Keep it inside the left and right edges at 21:9.")]
+    [Tooltip("The background of the hint: an Image (dark, rounded box) inside the CloseUp panel, switched off at the start, with the Message Label as its child. Leave empty for text with no background.")]
+    [SerializeField] private GameObject messagePanel;
+
+    [Tooltip("A TextMeshPro text inside the CloseUp panel (child of Message Panel). Switched off at the start. Keep it inside the left and right edges at 21:9.")]
     [SerializeField] private TMP_Text messageLabel;
 
     [Tooltip("How many real seconds the hint stays on screen (the game is paused while the close-up is open).")]
@@ -45,15 +54,26 @@ public class CookieBoxCutterHint : MonoBehaviour
 
     private Coroutine hideRoutine;
 
-    // The close-up panel was switched on (CookieBoxCloseUp.Show does this): check and show the hint.
+    // The close-up opened: start with no hint, and wait for a click on the box.
     private void OnEnable()
     {
         HideMessage();
-        ShowHint();
+        if (boxButton != null)
+        {
+            boxButton.onClick.AddListener(ShowHint);
+        }
+        else
+        {
+            Debug.LogError($"CookieBoxCutterHint on '{name}': Box Button is not assigned. Add a Button to the 'Box' child and drag it here, or the hint never shows.", this);
+        }
     }
 
     private void OnDisable()
     {
+        if (boxButton != null)
+        {
+            boxButton.onClick.RemoveListener(ShowHint);
+        }
         HideMessage();
     }
 
@@ -71,7 +91,7 @@ public class CookieBoxCutterHint : MonoBehaviour
         return noCutter;
     }
 
-    // Looks at the player's bag and shows the matching hint for a few seconds.
+    // Called when the player clicks the box: looks at the bag and shows the matching hint for a few seconds.
     private void ShowHint()
     {
         if (closeUp == null)
@@ -108,7 +128,16 @@ public class CookieBoxCutterHint : MonoBehaviour
         {
             text = GameManager.Instance.Localization.Get(hint.Text);
         }
+        HideMessage();
+        if (messagePanel == null)
+        {
+            Debug.LogWarning($"CookieBoxCutterHint on '{name}': Message Panel is not assigned, so the hint has no background. Drag the background Image here.", this);
+        }
         messageLabel.text = text;
+        if (messagePanel != null)
+        {
+            messagePanel.SetActive(true);
+        }
         messageLabel.gameObject.SetActive(true);
         hideRoutine = StartCoroutine(HideAfterSeconds(messageSeconds));
     }
@@ -132,6 +161,10 @@ public class CookieBoxCutterHint : MonoBehaviour
         if (messageLabel != null)
         {
             messageLabel.gameObject.SetActive(false);
+        }
+        if (messagePanel != null)
+        {
+            messagePanel.SetActive(false);
         }
     }
 }
