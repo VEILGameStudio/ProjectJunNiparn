@@ -21857,6 +21857,10 @@ PrefabInstance:
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
+    - target: {fileID: 1011866157583764292, guid: 8aa5828ad5874354883660e5a8179861, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 1.4350586
+      objectReference: {fileID: 0}
     - target: {fileID: 1047091327573170647, guid: 8aa5828ad5874354883660e5a8179861, type: 3}
       propertyPath: m_AnchorMax.x
       value: 0
@@ -28766,8 +28770,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 3.7025, y: 4.426}
-  m_SizeDelta: {x: 168.1529, y: 746.8001}
+  m_AnchoredPosition: {x: -1, y: -2}
+  m_SizeDelta: {x: 118.8139, y: 725.8544}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &570032092
 MonoBehaviour:
@@ -28789,7 +28793,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 1351243164, guid: bca03bd1fcf78df479cb5fe7e4068ece, type: 3}
+  m_Sprite: {fileID: -334220492, guid: e7b152f877ee53f46a679f8f85705e81, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -60326,11 +60330,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3811175077754113033, guid: 4dcee72dedac37048aafbd99de158e19, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 136.6621
+      value: 88.4752
       objectReference: {fileID: 0}
     - target: {fileID: 3811175077754113033, guid: 4dcee72dedac37048aafbd99de158e19, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 681.834
+      value: 689.6473
       objectReference: {fileID: 0}
     - target: {fileID: 3811175077754113033, guid: 4dcee72dedac37048aafbd99de158e19, type: 3}
       propertyPath: m_LocalPosition.x
@@ -60362,11 +60366,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3811175077754113033, guid: 4dcee72dedac37048aafbd99de158e19, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 117
+      value: 120
       objectReference: {fileID: 0}
     - target: {fileID: 3811175077754113033, guid: 4dcee72dedac37048aafbd99de158e19, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 82.10351
+      value: 86.06426
       objectReference: {fileID: 0}
     - target: {fileID: 3811175077754113033, guid: 4dcee72dedac37048aafbd99de158e19, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -60387,7 +60391,7 @@ PrefabInstance:
     - target: {fileID: 4381961435698340449, guid: 4dcee72dedac37048aafbd99de158e19, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: -2002349958, guid: d4bacb3462d099d4aa32468947e2589a, type: 3}
+      objectReference: {fileID: 1354283207, guid: c1af9b853ce1c434cbf0cf28185f9f4d, type: 3}
     - target: {fileID: 4381961435698340449, guid: 4dcee72dedac37048aafbd99de158e19, type: 3}
       propertyPath: m_Color.b
       value: 1
