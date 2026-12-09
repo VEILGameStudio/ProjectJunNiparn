@@ -15,10 +15,10 @@ MonoBehaviour:
   id: 001
   category: 0
   displayName:
-    english: Key
+    english: "\u0E01\u0E38\u0E0D\u0E41\u0E08\u0E2B\u0E49\u0E2D\u0E07\u0E20\u0E27\u0E34\u0E19"
     thai: "\u0E01\u0E38\u0E0D\u0E41\u0E08"
   description:
-    english: Used for unlocking.
+    english: "\u0E43\u0E0A\u0E49\u0E44\u0E02\u0E01\u0E38\u0E0D\u0E41\u0E08\u0E17\u0E35\u0E48\u0E25\u0E47\u0E2D\u0E04\u0E2B\u0E49\u0E2D\u0E07\u0E20\u0E27\u0E34\u0E19"
     thai: "\u0E40\u0E2D\u0E32\u0E44\u0E27\u0E49\u0E44\u0E02\u0E01\u0E38\u0E0D\u0E41\u0E08"
   icon: {fileID: -1410001885, guid: 9c0658b6e7557cd4cb915bff2b9af27e, type: 3}
   maxStack: 1

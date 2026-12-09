@@ -2,14 +2,16 @@
 // The close-up view of the taped cookie box. It opens when the player clicks the cookie box
 // in the world, and the game is paused while it is open.
 //   - Player has no Cutter: only the taped box is shown.
-//   - Player has the Cutter: the cutter is shown next to the box. Clicking it cuts the tape,
-//     the lid slides off, and the box stays open from then on.
-// There is no key: what the open box unlocks is wired on CookieBoxInteractable's On Opened.
+//   - Player has the Cutter (held in hand, or in the bag): clicking the taped box (Box Button) cuts
+//     the tape, the lid slides off, and the box stays open from then on.
+//   - Old way still works: a Cutter Button inside the close-up, shown only when the player has the cutter.
+// Inside the open box there can be a key (Key Item). The player clicks it to take it into the bag.
+// Anything else the open box unlocks is wired on CookieBoxInteractable's On Opened.
 //
 // Put this on: the "CloseUp" panel inside the CookieBoxPuzzle prefab (under its own Canvas).
 //   The panel starts switched off. CookieBoxInteractable switches it on.
-// Assign in Inspector: Cutter Item, Cutter Button, Cut Layer, Tape Scraps, Opened Layer, Lid,
-//   Close Button. The prefab made by Tools > JunNiparn > Create Cookie Box Prefab has them all.
+// Assign in Inspector: Cutter Item, Box Button, (optional) Cutter Button, Cut Layer, Tape Scraps, Opened Layer, Lid,
+//   Close Button, and (optional) Key Item + Key Button. The prefab made by Tools > JunNiparn > Create Cookie Box Prefab has them all.
 
 using System.Collections;
 using UnityEngine;
@@ -24,8 +26,11 @@ public class CookieBoxCloseUp : MonoBehaviour
     [Tooltip("Tick if carrying the cutter in the bag is not enough: the player must be HOLDING it (hand slot of the inventory screen).")]
     [SerializeField] private bool cutterMustBeHeld;
 
-    [Tooltip("The cutter picture the player clicks to cut the tape. Hidden when the player has no cutter.")]
+    [Tooltip("OPTIONAL. A cutter picture inside this close-up. Leave EMPTY to use the cutter from the bag instead: the player holds it and clicks the box.")]
     [SerializeField] private Button cutterButton;
+
+    [Tooltip("The taped box picture (it needs a Button on it). With the cutter in hand (or in the bag, if Cutter Must Be Held is off), clicking it cuts the tape.")]
+    [SerializeField] private Button boxButton;
 
     [Header("Box Layers (all switched off at the start)")]
     [Tooltip("Shown as soon as the tape is cut: the box with the tape gone (cookie.png).")]
@@ -39,6 +44,13 @@ public class CookieBoxCloseUp : MonoBehaviour
 
     [Tooltip("The lid (Cookie jar lid.png). It slides away when the box opens.")]
     [SerializeField] private RectTransform lid;
+
+    [Header("Key inside the box (optional)")]
+    [Tooltip("The item found inside the open box (for example the key to Phawin's room). Leave empty if the box holds nothing.")]
+    [SerializeField] private ItemData keyItem;
+
+    [Tooltip("The key picture the player clicks to take the key. It only shows while the box is open and the player does not have the key yet.")]
+    [SerializeField] private Button keyButton;
 
     [Header("Buttons")]
     [Tooltip("The button that closes the close-up and goes back to the game.")]
@@ -59,6 +71,7 @@ public class CookieBoxCloseUp : MonoBehaviour
 
     private Inventory inventory;
     private bool boxOpened;
+    private bool keyTaken;
     private bool lidStartSaved;
     private Vector2 lidStartPosition;
     private Coroutine cutRoutine;
@@ -72,9 +85,17 @@ public class CookieBoxCloseUp : MonoBehaviour
         {
             cutterButton.onClick.AddListener(CutTape);
         }
+        if (boxButton != null)
+        {
+            boxButton.onClick.AddListener(CutTape);
+        }
         if (closeButton != null)
         {
             closeButton.onClick.AddListener(Hide);
+        }
+        if (keyButton != null)
+        {
+            keyButton.onClick.AddListener(TakeKey);
         }
     }
 
@@ -84,9 +105,17 @@ public class CookieBoxCloseUp : MonoBehaviour
         {
             cutterButton.onClick.RemoveListener(CutTape);
         }
+        if (boxButton != null)
+        {
+            boxButton.onClick.RemoveListener(CutTape);
+        }
         if (closeButton != null)
         {
             closeButton.onClick.RemoveListener(Hide);
+        }
+        if (keyButton != null)
+        {
+            keyButton.onClick.RemoveListener(TakeKey);
         }
 
         // Closed in the middle of cutting: finish at once, so the cut is never lost.
@@ -107,6 +136,7 @@ public class CookieBoxCloseUp : MonoBehaviour
         gameObject.SetActive(true);
         PauseGame();
         RefreshCutter();
+        RefreshKey();
     }
 
     // Closes the close-up. The game unpauses in OnDisable.
@@ -131,6 +161,7 @@ public class CookieBoxCloseUp : MonoBehaviour
             lid.anchoredPosition = lidStartPosition + lidSlideOffset;
         }
         RefreshCutter();
+        RefreshKey();
     }
 
     // True when the cutter should appear: the box is still taped and the player has the cutter.
@@ -155,10 +186,57 @@ public class CookieBoxCloseUp : MonoBehaviour
         cutterButton.gameObject.SetActive(show);
     }
 
+    // True when the key should appear: the box is open, it holds a key and the player has not taken it.
+    // Public and static so a test can check it without a scene.
+    public static bool CanShowKey(Inventory inventory, ItemData key, bool boxIsOpen, bool alreadyTaken)
+    {
+        if (!boxIsOpen || key == null || alreadyTaken)
+        {
+            return false;
+        }
+        bool playerHasKey = inventory != null && inventory.Has(key);
+        return !playerHasKey;
+    }
+
+    // Shows or hides the key for the current inventory.
+    private void RefreshKey()
+    {
+        if (keyButton == null)
+        {
+            return;
+        }
+        Inventory playerInventory = inventory != null ? inventory : GetGameInventory();
+        keyButton.gameObject.SetActive(CanShowKey(playerInventory, keyItem, boxOpened, keyTaken));
+    }
+
+    // Called by the key button: puts the key into the bag and hides it.
+    private void TakeKey()
+    {
+        Inventory playerInventory = inventory != null ? inventory : GetGameInventory();
+        if (playerInventory == null || keyItem == null || keyTaken)
+        {
+            return;
+        }
+        playerInventory.Add(keyItem);
+        keyTaken = true;
+        RefreshKey();
+    }
+
+    private static Inventory GetGameInventory()
+    {
+        return GameManager.Instance != null ? GameManager.Instance.Inventory : null;
+    }
+
     // Called by the cutter button: starts the cut-and-open sequence.
     private void CutTape()
     {
         if (boxOpened || cutRoutine != null)
+        {
+            return;
+        }
+        // Checked at click time, so a cutter taken into the hand a moment ago counts.
+        Inventory playerInventory = inventory != null ? inventory : GetGameInventory();
+        if (!CanShowCutter(playerInventory, cutterItem, cutterMustBeHeld, boxOpened))
         {
             return;
         }
@@ -239,7 +317,7 @@ public class CookieBoxCloseUp : MonoBehaviour
     {
         if (GameManager.Instance != null && GameManager.Instance.PauseManager != null)
         {
-            GameManager.Instance.PauseManager.Pause(this);
+            GameManager.Instance.PauseManager.Pause(this, true);
         }
     }
 
@@ -258,9 +336,13 @@ public class CookieBoxCloseUp : MonoBehaviour
         {
             Debug.LogError($"CookieBoxCloseUp on '{name}': Cutter Item is not assigned. Drag Cutter_Item (Assets/Puzzle/box) here.", this);
         }
-        if (cutterButton == null)
+        if (boxButton == null && cutterButton == null)
         {
-            Debug.LogError($"CookieBoxCloseUp on '{name}': Cutter Button is not assigned. Drag the 'Cutter' child here.", this);
+            Debug.LogError($"CookieBoxCloseUp on '{name}': Box Button is not assigned. Add a Button to the taped box picture and drag it here, or the player cannot cut the tape.", this);
+        }
+        if (keyItem != null && keyButton == null)
+        {
+            Debug.LogError($"CookieBoxCloseUp on '{name}': Key Item is set but Key Button is not assigned. Drag the 'Key' child here so the player can take the key.", this);
         }
         if (closeButton == null)
         {

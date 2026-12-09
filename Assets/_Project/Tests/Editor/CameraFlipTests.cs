@@ -88,6 +88,53 @@ public class CameraFlipTests
     }
 
     [Test]
+    public void LevelSettings_StartFlippedOnFlippableSideView_StartsFlipped()
+    {
+        GameObject host = new GameObject("LevelSettingsForTest");
+        LevelSettings settings = host.AddComponent<LevelSettings>();
+        SetPrivateField(settings, "cameraPreset", CameraPreset.SideView);
+        SetPrivateField(settings, "allowCameraFlip", true);
+        SetPrivateField(settings, "startFlipped", true);
+
+        bool starts = settings.StartsFlipped;
+
+        Object.DestroyImmediate(host);
+        Assert.IsTrue(starts);
+    }
+
+    [Test]
+    public void LevelSettings_StartFlippedWithoutAllowTicked_DoesNotStartFlipped()
+    {
+        GameObject host = new GameObject("LevelSettingsForTest");
+        LevelSettings settings = host.AddComponent<LevelSettings>();
+        SetPrivateField(settings, "cameraPreset", CameraPreset.SideView);
+        SetPrivateField(settings, "startFlipped", true);
+
+        bool starts = settings.StartsFlipped;
+
+        Object.DestroyImmediate(host);
+        Assert.IsFalse(starts);
+    }
+
+    [Test]
+    public void ResolveWantedFlip_EnteringStartFlippedArea_Flips()
+    {
+        Assert.IsTrue(CameraFlipController.ResolveWantedFlip(true, true, false, false));
+    }
+
+    [Test]
+    public void ResolveWantedFlip_PlayerFlippedBackInSameArea_StaysNormal()
+    {
+        Assert.IsFalse(CameraFlipController.ResolveWantedFlip(false, true, false, false));
+    }
+
+    [Test]
+    public void ResolveWantedFlip_AfterLoadingSave_KeepsSavedSide()
+    {
+        Assert.IsFalse(CameraFlipController.ResolveWantedFlip(true, true, true, false));
+    }
+
+    [Test]
     public void MoveDirection_WhenFlipped_StillWalksUpTheScreen()
     {
         Quaternion camera = Quaternion.Euler(10f, 180f, 0f);

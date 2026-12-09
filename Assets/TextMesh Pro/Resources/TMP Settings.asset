@@ -15,7 +15,7 @@ MonoBehaviour:
   assetVersion: 2
   m_TextWrappingMode: 1
   m_enableKerning: 1
-  m_ActiveFontFeatures: 00000000
+  m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
   m_enableTintAllSprites: 0
   m_enableParseEscapeCharacters: 1
@@ -35,6 +35,9 @@ MonoBehaviour:
   m_IsTextObjectScaleStatic: 0
   m_fallbackFontAssets:
   - {fileID: 11400000, guid: eb4455f647ccd3f49a056f88d557b361, type: 2}
+  - {fileID: 11400000, guid: a1938e815cc63104b98360eea072baba, type: 2}
+  - {fileID: 11400000, guid: 213e7ef48a42c674d98b4c97d1491363, type: 2}
+  - {fileID: 11400000, guid: ef8c7d508a6fb4f4bb420f6cab55a00e, type: 2}
   m_matchMaterialPreset: 1
   m_HideSubTextObjects: 0
   m_defaultSpriteAsset: {fileID: 11400000, guid: c41005c129ba4d66911b75229fd70b45, type: 2}

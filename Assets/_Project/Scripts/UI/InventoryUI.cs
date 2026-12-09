@@ -6,6 +6,8 @@
 //   - The bag always draws at least Minimum Cells cells, and adds whole rows when the
 //     player carries more. That number is not a limit: the bag never refuses an item.
 //   - The bag shows one fewer of the item that is held, because that one is in the hand.
+//   - The bag button and hand slot only show in an area whose LevelSettings has Show Inventory
+//     Hud ticked. A scene with no LevelSettings (the main menu) hides them.
 // This screen never changes the inventory itself. It only asks the Inventory to Hold or
 // StopHolding, and redraws when GameEvents says something changed.
 //
@@ -85,6 +87,8 @@ public class InventoryUI : MonoBehaviour
         GameEvents.OnInventoryChanged += HandleInventoryChanged;
         GameEvents.OnHeldItemChanged += HandleHeldItemChanged;
         GameEvents.OnLanguageChanged += RefreshDetails;
+        GameEvents.OnSceneReady += RefreshHudVisibility;
+        GameEvents.OnCameraZoneChanged += HandleCameraZoneChanged;
 
         if (openButton != null)
         {
@@ -101,6 +105,8 @@ public class InventoryUI : MonoBehaviour
         GameEvents.OnInventoryChanged -= HandleInventoryChanged;
         GameEvents.OnHeldItemChanged -= HandleHeldItemChanged;
         GameEvents.OnLanguageChanged -= RefreshDetails;
+        GameEvents.OnSceneReady -= RefreshHudVisibility;
+        GameEvents.OnCameraZoneChanged -= HandleCameraZoneChanged;
 
         if (openButton != null)
         {
@@ -131,6 +137,50 @@ public class InventoryUI : MonoBehaviour
         {
             panel.SetActive(false); // Start closed.
         }
+
+        RefreshHudVisibility();
+    }
+
+    private void HandleCameraZoneChanged(CameraPreset preset)
+    {
+        RefreshHudVisibility();
+    }
+
+    // True when the active LevelSettings has Show Inventory Hud ticked. No LevelSettings = false.
+    private bool IsHudAllowed()
+    {
+        LevelSettings settings = FindAnyObjectByType<LevelSettings>();
+        return settings != null && settings.ShowInventoryHud;
+    }
+
+    // Decides if the bag button and hand slot show: only where an active LevelSettings
+    // has Show Inventory Hud ticked. No LevelSettings (main menu, credits) = hidden.
+    // The HUD is the parent of the bag button. A CanvasGroup hides it without switching
+    // it off, so it comes back by itself in the next level.
+    private void RefreshHudVisibility()
+    {
+        if (openButton == null || openButton.transform.parent == null)
+        {
+            Debug.LogWarning("InventoryUI on 'InventoryUI': Open Button is not assigned, so the bag button cannot be hidden in menus. Drag the BagButton here.", this);
+            return;
+        }
+
+        GameObject hudRoot = openButton.transform.parent.gameObject;
+        CanvasGroup hudGroup = hudRoot.GetComponent<CanvasGroup>();
+        if (hudGroup == null)
+        {
+            hudGroup = hudRoot.AddComponent<CanvasGroup>();
+        }
+
+        bool visible = IsHudAllowed();
+        hudGroup.alpha = visible ? 1f : 0f;
+        hudGroup.interactable = visible;
+        hudGroup.blocksRaycasts = visible;
+
+        if (!visible)
+        {
+            Close();
+        }
     }
 
     // Opens/closes the inventory when the Inventory key is pressed (polled).
@@ -158,8 +208,15 @@ public class InventoryUI : MonoBehaviour
     // Opens the inventory and freezes the game.
     public void Open()
     {
-        // Only open during normal play, not during a cutscene or game over.
-        if (isOpen || (GameManager.Instance != null && !GameManager.Instance.IsPlaying))
+        // Open during normal play, or on top of a puzzle screen that allows the bag.
+        // Never during a cutscene, game over or a menu.
+        if (isOpen || !CanOpenNow())
+        {
+            return;
+        }
+
+        // The I key must not open the bag in a menu scene where the bag button is hidden.
+        if (!IsHudAllowed())
         {
             return;
         }
@@ -176,6 +233,18 @@ public class InventoryUI : MonoBehaviour
         {
             GameManager.Instance.PauseManager.Pause(this);
         }
+    }
+
+    // True when the game is playing, or frozen only by puzzle screens that allow the bag.
+    private bool CanOpenNow()
+    {
+        if (GameManager.Instance == null || GameManager.Instance.IsPlaying)
+        {
+            return true;
+        }
+
+        PauseManager pauseManager = GameManager.Instance.PauseManager;
+        return pauseManager != null && pauseManager.InventoryAllowed;
     }
 
     // Closes the inventory and unfreezes the game.

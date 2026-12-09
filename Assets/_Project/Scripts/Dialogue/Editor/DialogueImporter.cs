@@ -21,6 +21,9 @@ public static class DialogueImporter
     private const string JsonFolder = "Assets/_Project/Data/Dialogue/Json";
     private const string OutputFolder = "Assets/_Project/Data/Dialogue";
 
+    // Where CharacterData assets live. The JSON "character" id is looked up here.
+    private const string CharacterFolder = "Assets/_Project/Data/Characters";
+
     [MenuItem("Tools/Dialogue/Import JSON -> ScriptableObjects")]
     public static void ImportAll()
     {
@@ -109,13 +112,36 @@ public static class DialogueImporter
                 lines.Add(new DialogueLine
                 {
                     speaker = ToLocalized(lineJson.speaker),
-                    text = ToLocalized(lineJson.text)
+                    text = ToLocalized(lineJson.text),
+                    character = FindCharacter(lineJson.character)
                 });
             }
         }
 
         asset.SetData(data.id, lines);
         EditorUtility.SetDirty(asset);
+    }
+
+    // Finds the CharacterData with this id. Returns null (no portrait) when the id is empty or unknown.
+    private static CharacterData FindCharacter(string characterId)
+    {
+        if (string.IsNullOrEmpty(characterId))
+        {
+            return null;
+        }
+
+        string[] guids = AssetDatabase.FindAssets("t:CharacterData", new[] { CharacterFolder });
+        foreach (string guid in guids)
+        {
+            CharacterData candidate = AssetDatabase.LoadAssetAtPath<CharacterData>(AssetDatabase.GUIDToAssetPath(guid));
+            if (candidate != null && candidate.Id == characterId)
+            {
+                return candidate;
+            }
+        }
+
+        Debug.LogWarning($"DialogueImporter: no CharacterData with id '{characterId}' in '{CharacterFolder}'. The line has no portrait.");
+        return null;
     }
 
     // Builds a yes/no question asset.
@@ -180,6 +206,7 @@ public static class DialogueImporter
     {
         public LocalizedTextJson speaker;
         public LocalizedTextJson text;
+        public string character;     // optional CharacterData id, for example "grandma"
     }
 
     [System.Serializable]

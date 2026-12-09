@@ -18,7 +18,7 @@ public class CookieBoxInteractable : InteractableBase
     [Tooltip("The CloseUp panel inside this prefab (it has the CookieBoxCloseUp script).")]
     [SerializeField] private CookieBoxCloseUp closeUp;
 
-    [Tooltip("The SpriteRenderer of the box in the world (the 'Visual' child).")]
+    [Tooltip("The SpriteRenderer of the box in the world (the 'Visual' child). Optional: leave empty when the box is only seen inside a cabinet picture.")]
     [SerializeField] private SpriteRenderer worldSprite;
 
     [Tooltip("The picture the world box switches to once it is open (Incookie.png). Leave empty to keep the taped picture.")]
@@ -36,10 +36,6 @@ public class CookieBoxInteractable : InteractableBase
         if (closeUp == null)
         {
             Debug.LogError($"CookieBoxInteractable on '{name}': Close Up is not assigned. Drag the 'CloseUp' child (with CookieBoxCloseUp) here.", this);
-        }
-        if (worldSprite == null)
-        {
-            Debug.LogError($"CookieBoxInteractable on '{name}': World Sprite is not assigned. Drag the 'Visual' child here.", this);
         }
     }
 
@@ -68,6 +64,17 @@ public class CookieBoxInteractable : InteractableBase
         }
         Inventory inventory = player != null ? player.Inventory : null;
         closeUp.Show(inventory);
+    }
+
+    // Opens the close-up without a click on the world box, for example from the cabinet's inside
+    // picture (CabinetInteriorView). Works even after the box was opened, to show it open.
+    public void OpenCloseUp()
+    {
+        if (closeUp == null)
+        {
+            return;
+        }
+        closeUp.Show(GameManager.Instance != null ? GameManager.Instance.Inventory : null);
     }
 
     // The tape was cut and the lid is off: remember it, show it open, run On Opened.

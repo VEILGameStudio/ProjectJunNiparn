@@ -22,10 +22,10 @@ using UnityEngine.UI;
 
 public static class CookieBoxPrefabBuilder
 {
-    private const string ArtFolder = "Assets/Puzzle/box/";
-    private const string CutterItemPath = "Assets/Puzzle/box/Cutter_Item.asset";
+    internal const string ArtFolder = "Assets/Puzzle/box/";
+    internal const string CutterItemPath = "Assets/Puzzle/box/Cutter_Item.asset";
     private const string SpriteMaterialPath = "Assets/_Project/Art/Materials/SpriteLit.mat";
-    private const string PrefabFolder = "Assets/_Project/Prefabs/Puzzles";
+    internal const string PrefabFolder = "Assets/_Project/Prefabs/Puzzles";
     private const string PrefabPath = PrefabFolder + "/CookieBoxPuzzle.prefab";
 
     // How wide the box stands in the world, in units.
@@ -142,7 +142,7 @@ public static class CookieBoxPrefabBuilder
     }
 
     // The close-up canvas and its switched-off panel.
-    private static CookieBoxCloseUp BuildCloseUp(Transform parent, Sprite tapedBox, Sprite cutBox, Sprite openedBox, Sprite lidSprite, Sprite tapeScrapSprite, Sprite cutterSprite, ItemData cutterItem)
+    internal static CookieBoxCloseUp BuildCloseUp(Transform parent, Sprite tapedBox, Sprite cutBox, Sprite openedBox, Sprite lidSprite, Sprite tapeScrapSprite, Sprite cutterSprite, ItemData cutterItem)
     {
         int uiLayer = LayerMask.NameToLayer("UI");
 
@@ -151,7 +151,7 @@ public static class CookieBoxPrefabBuilder
         canvasObject.transform.SetParent(parent, false);
         Canvas canvas = canvasObject.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 50;
+        canvas.sortingOrder = -10; // below UIRoot (0), so the inventory button stays on top of the close-up
         CanvasScaler scaler = canvasObject.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
@@ -181,6 +181,20 @@ public static class CookieBoxPrefabBuilder
 
         Button closeButton = MakeCloseButton(panel.transform, uiLayer);
 
+        // The key inside the open box. Only built when Key.png and Key.asset exist; it starts switched off.
+        Sprite keySprite = LoadSprite("Key.png");
+        ItemData keyItem = AssetDatabase.LoadAssetAtPath<ItemData>(ArtFolder + "Key.asset");
+        Button keyButton = null;
+        if (keySprite != null && keyItem != null)
+        {
+            GameObject key = MakeImage("Key", panel.transform, uiLayer, keySprite, new Vector2(0f, -60f), new Vector2(200f, 200f));
+            Image keyImage = key.GetComponent<Image>();
+            keyImage.raycastTarget = true;
+            keyButton = key.AddComponent<Button>();
+            keyButton.targetGraphic = keyImage;
+            key.SetActive(false);
+        }
+
         CookieBoxCloseUp closeUp = panel.AddComponent<CookieBoxCloseUp>();
         SerializedObject serialized = new SerializedObject(closeUp);
         serialized.FindProperty("cutterItem").objectReferenceValue = cutterItem;
@@ -192,6 +206,8 @@ public static class CookieBoxPrefabBuilder
         serialized.FindProperty("openedLayer").objectReferenceValue = openedLayer;
         serialized.FindProperty("lid").objectReferenceValue = lid.GetComponent<RectTransform>();
         serialized.FindProperty("closeButton").objectReferenceValue = closeButton;
+        serialized.FindProperty("keyItem").objectReferenceValue = keyItem;
+        serialized.FindProperty("keyButton").objectReferenceValue = keyButton;
         serialized.ApplyModifiedPropertiesWithoutUndo();
 
         panel.SetActive(false);
@@ -211,7 +227,7 @@ public static class CookieBoxPrefabBuilder
         return layerObject;
     }
 
-    private static GameObject MakeImage(string objectName, Transform parent, int layer, Sprite sprite, Vector2 position, Vector2 size)
+    internal static GameObject MakeImage(string objectName, Transform parent, int layer, Sprite sprite, Vector2 position, Vector2 size)
     {
         GameObject imageObject = MakeUiObject(objectName, parent, layer);
         RectTransform rect = imageObject.GetComponent<RectTransform>();
@@ -225,7 +241,7 @@ public static class CookieBoxPrefabBuilder
     }
 
     // The X button at the top right of the box.
-    private static Button MakeCloseButton(Transform parent, int layer)
+    internal static Button MakeCloseButton(Transform parent, int layer)
     {
         GameObject buttonObject = MakeUiObject("CloseButton", parent, layer);
         RectTransform rect = buttonObject.GetComponent<RectTransform>();
@@ -247,7 +263,7 @@ public static class CookieBoxPrefabBuilder
         return button;
     }
 
-    private static GameObject MakeUiObject(string objectName, Transform parent, int layer)
+    internal static GameObject MakeUiObject(string objectName, Transform parent, int layer)
     {
         GameObject uiObject = new GameObject(objectName, typeof(RectTransform));
         uiObject.layer = layer;
@@ -255,7 +271,7 @@ public static class CookieBoxPrefabBuilder
         return uiObject;
     }
 
-    private static void StretchToParent(RectTransform rect)
+    internal static void StretchToParent(RectTransform rect)
     {
         rect.anchorMin = Vector2.zero;
         rect.anchorMax = Vector2.one;
@@ -264,7 +280,7 @@ public static class CookieBoxPrefabBuilder
     }
 
     // Loads the first sprite in an art file (Cutter.png is cut into several, the first is the cutter).
-    private static Sprite LoadSprite(string fileName)
+    internal static Sprite LoadSprite(string fileName)
     {
         string path = ArtFolder + fileName;
         foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(path))
