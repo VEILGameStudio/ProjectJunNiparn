@@ -1443,7 +1443,7 @@ MonoBehaviour:
   panel: {fileID: 2134254263630073470}
   loadingFill: {fileID: 5492923514592185198}
   closeButton: {fileID: 3186693957787172142}
-  showAfterCutsceneId: Intro
+  showAfterCutsceneId: 
   loadingSeconds: 5
   loadingEase: 1
   labels:
