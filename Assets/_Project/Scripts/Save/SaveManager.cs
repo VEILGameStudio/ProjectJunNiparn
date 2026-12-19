@@ -200,6 +200,25 @@ public class SaveManager : Singleton<SaveManager>
         SaveSettings();
     }
 
+    // Deletes the gameplay save file, forgets used one-shots and empties the registered systems. Global settings and found
+    // secrets are kept. Used by New Game.
+    public void DeleteSave()
+    {
+        if (File.Exists(GameSavePath))
+        {
+            File.Delete(GameSavePath);
+        }
+        usedOneShotIds.Clear();
+
+        // Empty the systems that live between scenes (the inventory), so the old items
+        // are not written into the new save.
+        GameSaveData emptyData = new GameSaveData();
+        foreach (ISaveParticipant participant in participants)
+        {
+            participant.RestoreState(emptyData);
+        }
+    }
+
     // Loads the saved game: reads the file, loads the saved scene, and restores all
     // systems (inventory, player position, timer). Use this for a "Continue" button
     // or to reload after game over. Returns false if there is no save.
@@ -258,7 +277,9 @@ public class SaveManager : Singleton<SaveManager>
             return;
         }
 
-        if (autosaveOnSceneLoad)
+        // A scene with no LevelSettings is a menu. Saving there would overwrite the
+        // player's real position with the menu scene, so Continue would load the menu.
+        if (autosaveOnSceneLoad && FindAnyObjectByType<LevelSettings>() != null)
         {
             SaveGame();
         }

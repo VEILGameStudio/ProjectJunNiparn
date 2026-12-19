@@ -54,6 +54,7 @@ public class SaveActions : MonoBehaviour
         if (SaveManager.Instance != null)
         {
             SaveManager.Instance.ResetHowToPlaySeen();
+            SaveManager.Instance.DeleteSave();
         }
 
         GameManager.Instance.SceneLoader.LoadScene(newGameSceneName, null);
