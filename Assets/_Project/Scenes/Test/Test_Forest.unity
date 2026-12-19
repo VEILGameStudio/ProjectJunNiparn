@@ -12787,6 +12787,10 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: -354330029, guid: 8c6694b8b89a99745b9d5ea065bcada1, type: 3}
+    - target: {fileID: 1560727612607806278, guid: 8aa5828ad5874354883660e5a8179861, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2135514584512680554, guid: 8aa5828ad5874354883660e5a8179861, type: 3}
       propertyPath: m_Name
       value: GameSystems
@@ -12797,6 +12801,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2161154924356267833, guid: 8aa5828ad5874354883660e5a8179861, type: 3}
       propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2275925440047630556, guid: 8aa5828ad5874354883660e5a8179861, type: 3}
+      propertyPath: m_AnchorMax.y
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2370642089203661846, guid: 8aa5828ad5874354883660e5a8179861, type: 3}
@@ -12839,9 +12847,21 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3355975283330465694, guid: 8aa5828ad5874354883660e5a8179861, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3607107605640593881, guid: 8aa5828ad5874354883660e5a8179861, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3666191051912027796, guid: 8aa5828ad5874354883660e5a8179861, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4393411119710606849, guid: 8aa5828ad5874354883660e5a8179861, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5420918217634218562, guid: 8aa5828ad5874354883660e5a8179861, type: 3}
       propertyPath: m_AnchorMax.y
@@ -12890,6 +12910,10 @@ PrefabInstance:
     - target: {fileID: 8359957349505892712, guid: 8aa5828ad5874354883660e5a8179861, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 8871345364752431885, guid: 8aa5828ad5874354883660e5a8179861, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8904216070316826378, guid: 8aa5828ad5874354883660e5a8179861, type: 3}
       propertyPath: m_SizeDelta.y
