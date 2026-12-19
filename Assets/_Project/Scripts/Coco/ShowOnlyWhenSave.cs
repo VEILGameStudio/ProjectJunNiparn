@@ -5,6 +5,7 @@
 // Put this on: the Main Menu panel (an object that stays active), NOT on the button itself,
 //   because a switched-off object cannot run its own code.
 // Assign in Inspector: Target Object = the Continue button.
+//   Show When No Save = tick it to do the opposite (show the target only when there is no save).
 
 using UnityEngine;
 
@@ -13,6 +14,9 @@ public class ShowOnlyWhenSave : MonoBehaviour
     [Header("Target")]
     [Tooltip("The object to show only when a save exists. Drag the Continue button here.")]
     [SerializeField] private GameObject targetObject;
+
+    [Tooltip("Invert. Tick it to show the target only when there is NO save (use it for the first-time Play button). Leave it off for Continue.")]
+    [SerializeField] private bool showWhenNoSave = false;
 
     private void OnEnable()
     {
@@ -33,7 +37,7 @@ public class ShowOnlyWhenSave : MonoBehaviour
             Debug.LogWarning($"ShowOnlyWhenSave on '{name}': no SaveManager found in this scene, so the Continue button stays hidden. Add the Managers object.", this);
         }
 
-        bool hasSave =SaveManager.Instance != null && SaveManager.Instance.HasSave;
-        targetObject.SetActive(hasSave);
+        bool hasSave = SaveManager.Instance != null && SaveManager.Instance.HasSave;
+        targetObject.SetActive(hasSave != showWhenNoSave);
     }
 }
